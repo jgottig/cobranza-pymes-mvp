@@ -268,3 +268,4 @@ details p{margin:0 0 20px;max-width:70ch;color:var(--sub)}
 .fin-alta p{margin:0}
 .agenda-box{gap:10px}
 .sub-alta{font:900 28px/1.1 var(--disp);margin:28px 0 4px}
+.caja-pago p b{font:inherit;font-weight:800}
