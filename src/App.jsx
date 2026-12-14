@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import * as XLSX from 'xlsx'
 import {
   COMISION, VENTANA_DIAS, ESCALERA, hoy, sumarDias, diasEntre, pesos, fecha, rellenar,
   facturasDeEjemplo, primerMensaje, esRecuperada, agruparDeudores,
@@ -162,6 +161,23 @@ Distribuidora Los Álamos SRL,30-71234567-1,administracion@losalamos.example,+54
 Metalúrgica Funes SA,30-70987654-2,pagos@metfunes.example,+54 9 341 555-0102,A-0001-00001251,1320000,02/11/2026
 Imprenta Pellegrini,20-28765432-3,imprenta@pellegrini.example,+54 9 341 555-0103,B-0002-00000388,212500,20/11/2026`
 
+// SheetJS se carga recién cuando alguien sube un archivo, desde cdnjs, para que la página abra rápido
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
+let xlsxPromesa = null
+function cargarXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX)
+  if (!xlsxPromesa) {
+    xlsxPromesa = new Promise((ok, mal) => {
+      const s = document.createElement('script')
+      s.src = XLSX_URL
+      s.onload = () => (window.XLSX ? ok(window.XLSX) : mal(new Error('sin XLSX')))
+      s.onerror = () => { xlsxPromesa = null; mal(new Error('no cargó')) }
+      document.head.appendChild(s)
+    })
+  }
+  return xlsxPromesa
+}
+
 const normal = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase()
 const ALIAS = {
   cliente: ['cliente', 'razon social', 'deudor', 'empresa'],
@@ -236,6 +252,7 @@ function Cargar({ empresa, setEmpresa, onListo }) {
     if (!file) return
     setNombre(file.name)
     try {
+      const XLSX = await cargarXLSX()
       const buf = await file.arrayBuffer()
       // Los CSV se leen como texto UTF-8 y sin convertir fechas (así 02/11 es 2 de noviembre, no 11 de febrero)
       const wb = /\.csv$/i.test(file.name)
@@ -244,7 +261,7 @@ function Cargar({ empresa, setEmpresa, onListo }) {
       const hoja = wb.Sheets[wb.SheetNames[0]]
       setRes(leerFilas(XLSX.utils.sheet_to_json(hoja, { defval: '', raw: true })))
     } catch {
-      setRes({ facturas: [], errores: ['No pudimos leer el archivo. Probá con un .xlsx o .csv.'] })
+      setRes({ facturas: [], errores: ['No pudimos leer el archivo. Probá con un .xlsx o .csv, y revisá tu conexión a internet.'] })
     }
   }
 
@@ -480,6 +497,7 @@ function Detalle({ d, empresa, pausado, togglePausa, pagar }) {
 function Recupero({ facturas }) {
   const h = hoy()
   const recuperadas = facturas.filter(esRecuperada).sort((a, b) => b.pagadaEl - a.pagadaEl)
+  const fuera = facturas.filter((f) => f.pagadaEl && !esRecuperada(f))
   const total = recuperadas.reduce((s, f) => s + f.monto, 0)
   const comision = total * COMISION
   const meses = [2, 1, 0].map((k) => {
@@ -529,6 +547,13 @@ function Recupero({ facturas }) {
         </table>
       ) : (
         <p>Todavía no hay facturas recuperadas. En el <a href="#panel">panel</a> podés simular que un cliente pagó.</p>
+      )}
+
+      {fuera.length > 0 && (
+        <p className="chico">
+          {fuera.length === 1 ? '1 factura se pagó' : fuera.length + ' facturas se pagaron'} después de los {VENTANA_DIAS} días
+          ({pesos(fuera.reduce((s, f) => s + f.monto, 0))}): no cuentan como recuperadas y no pagás comisión por ellas.
+        </p>
       )}
 
       <div className="tarjeta">

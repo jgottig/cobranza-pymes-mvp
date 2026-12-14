@@ -13,7 +13,7 @@ Demo del servicio de cobranza automatizada para pymes argentinas (5 a 50 persona
 
 ## Tecnología
 
-React 18 + Vite 5, sin backend. Lectura de Excel/CSV con SheetJS (`xlsx`).
+React 18 + Vite 5, sin backend. Lectura de Excel/CSV con SheetJS, que se carga desde cdnjs solo al subir un archivo.
 
 ```
 npm install
