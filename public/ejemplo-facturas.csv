@@ -1,0 +1,4 @@
+cliente,cuit,email,telefono,factura,monto,vencimiento
+Distribuidora Los Álamos SRL,30-71234567-1,administracion@losalamos.example,+54 9 341 555-0101,A-0001-00001234,845000,15/10/2026
+Metalúrgica Funes SA,30-70987654-2,pagos@metfunes.example,+54 9 341 555-0102,A-0001-00001251,1320000,02/11/2026
+Imprenta Pellegrini,20-28765432-3,imprenta@pellegrini.example,+54 9 341 555-0103,B-0002-00000388,212500,20/11/2026
