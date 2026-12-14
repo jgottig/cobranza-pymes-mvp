@@ -10,7 +10,7 @@ Una sola página corta:
 
 - Titular y precio: 3% de lo recuperado, sin abono mensual.
 - Comparación con vender la factura a un banco o financiera (la tasa es una estimación editable).
-- Demo: las columnas que necesita el Excel (cliente, email, teléfono, monto, factura y, opcional, vencimiento), archivos de ejemplo, carga del Excel o CSV, detección de columnas y la secuencia del día 1 al día 20, hasta el pago.
+- Demo: las columnas que necesita el Excel (cliente, email, teléfono, monto, factura y vencimiento), archivos de ejemplo, carga del Excel o CSV, detección de columnas y la secuencia del día 1 al día 20, hasta el pago.
 - Agendá una demo de 15 minutos: el link de reservas va en `AGENDA_URL`, en `src/App.jsx` (pendiente).
 
 ## Tecnología

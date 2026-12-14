@@ -23,7 +23,7 @@ export const CAMPOS = [
     alias: ['monto', 'importe', 'total', 'saldo', 'deuda', 'importe pendiente'] },
   { id: 'factura', nombre: 'Factura', obligatorio: true, que: 'Número de factura o comprobante', ej: 'A-0001-00001251',
     alias: ['factura', 'nro factura', 'numero factura', 'n factura', 'comprobante', 'numero', 'nro'] },
-  { id: 'vencimiento', nombre: 'Vencimiento', obligatorio: false, que: 'Fecha de vencimiento (dd/mm/aaaa)', ej: '02/11/2026',
+  { id: 'vencimiento', nombre: 'Vencimiento', obligatorio: true, que: 'Fecha de vencimiento (dd/mm/aaaa)', ej: '02/11/2026',
     alias: ['vencimiento', 'vto', 'fecha vencimiento', 'fecha de vencimiento', 'vence'] },
 ]
 

@@ -49,9 +49,9 @@ function Hero() {
     <section className="hero" id="top">
       <div className="ancho hero-in">
         <div>
-          <h1>Cobrá tus facturas vencidas. <em>Pagás 3% solo si cobrás.</em></h1>
+          <h1>Gestionamos el cobro de tus facturas vencidas. <em>Pagás 3% solo si cobrás.</em></h1>
           <p className="lead">
-            Subís tu Excel y hacemos el seguimiento en tu nombre: emails, WhatsApp y una llamada. Tu cliente te paga a vos.
+            Subís tu Excel y hacemos el seguimiento en tu nombre: emails, WhatsApp y una llamada. Tu cliente te paga directo a vos: la plata nunca pasa por nosotros.
           </p>
           <div className="acciones">
             <a className="boton lima" href="#demo">Probá la demo</a>
@@ -61,9 +61,9 @@ function Hero() {
         <FacturaHero />
       </div>
       <div className="ancho cifras">
-        <div><b>3%</b><span>solo sobre lo que cobramos</span></div>
+        <div><b>3%</b><span>solo sobre lo que se cobra</span></div>
         <div><b>$0</b><span>de abono mensual</span></div>
-        <div><b>3 canales</b><span>email, WhatsApp y llamada</span></div>
+        <div><b>Directo</b><span>a tu cuenta: la plata nunca pasa por nosotros</span></div>
       </div>
     </section>
   )
@@ -127,7 +127,7 @@ function Comparacion() {
   return (
     <section className="sec" id="comparacion">
       <div className="ancho">
-        <h2 className="titulo">Vender tu factura o cobrarla</h2>
+        <h2 className="titulo">Vender tu factura o gestionar su cobro</h2>
         <p className="sub">Descontarla en un banco o financiera cuesta intereses aunque tu cliente pague. Con nosotros pagás 3%, solo si cobrás.</p>
         <div className="comp">
           <div className="calc-in claro">
@@ -143,13 +143,13 @@ function Comparacion() {
               <b>{pesos(costoBanco)}</b>
             </div>
             <div className="barra-c">
-              <span>Cobrarla con nosotros (3%)</span>
+              <span>Gestionar el cobro con nosotros (3%)</span>
               <div className="pista"><div className="lleno lima-b" style={{ width: (costoNos / max) * 100 + '%' }} /></div>
               <b>{pesos(costoNos)}</b>
             </div>
             <p className="veredicto">
               {dif > 0
-                ? <>Te ahorrás <b>{pesos(dif)}</b> en esta factura. Y si no la cobramos, no pagás nada.</>
+                ? <>Te ahorrás <b>{pesos(dif)}</b> en esta factura. Y si no se cobra, no pagás nada.</>
                 : <>Con estos números, vender la factura sale <b>{pesos(-dif)}</b> menos. Conviene solo si necesitás la plata hoy.</>}
             </p>
           </div>
@@ -332,7 +332,7 @@ function Demo() {
 
         {lista && (
           <div className="paso-demo">
-            <h3><span className="paso-n">4</span> Así cobramos una factura</h3>
+            <h3><span className="paso-n">4</span> Así gestionamos el cobro de una factura</h3>
             <div className="sim-form">
               <label className="campo">
                 <span>Factura</span>
