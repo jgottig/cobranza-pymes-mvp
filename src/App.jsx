@@ -65,7 +65,7 @@ function Hero() {
         <FacturaHero />
       </div>
       <div className="ancho cifras">
-        <div><b>5%</b><span>solo sobre lo que recuperamos</span></div>
+        <div><b>3%</b><span>solo sobre lo que recuperamos</span></div>
         <div><b>$0</b><span>de abono mensual o alta</span></div>
         <div><b>3 canales</b><span>email, WhatsApp y llamada, en tu nombre</span></div>
       </div>
@@ -170,7 +170,7 @@ function Calculadora() {
           </div>
           <div className="calc-out">
             <div className="res grande-r"><span>Plata que vuelve a tu caja</span><b>{pesos(recuperado)}</b></div>
-            <div className="res"><span>Nuestra comisión (5%)</span><b>{pesos(comision)}</b></div>
+            <div className="res"><span>Nuestra comisión (3%)</span><b>{pesos(comision)}</b></div>
             <div className="res"><span>Te queda en tu cuenta</span><b className="lima-t">{pesos(recuperado - comision)}</b></div>
             <div className="res"><span>Horas que tu equipo recupera</span><b>{numero(horasMes)} h · {pesos(ahorroHoras)}</b></div>
             <p className="nota">Si no recuperamos nada, no pagás nada.</p>
@@ -203,7 +203,7 @@ function Factoring() {
         <h2 className="titulo">Cobrar vs. vender tu factura</h2>
         <p className="sub">
           Muchas pymes descuentan sus facturas o cheques en un banco o una financiera para tener la plata antes. Eso
-          cuesta intereses y gastos aunque tu cliente pague. Compará con nuestro 5%, que pagás solo si cobrás.
+          cuesta intereses y gastos aunque tu cliente pague. Compará con nuestro 3%, que pagás solo si cobrás.
         </p>
         <div className="comp">
           <div className="calc-in claro">
@@ -221,7 +221,7 @@ function Factoring() {
               <b>{pesos(costoBanco)}</b>
             </div>
             <div className="barra-c">
-              <span>Cobrar con nosotros (5%)</span>
+              <span>Cobrar con nosotros (3%)</span>
               <div className="pista"><div className="lleno lima-b" style={{ width: (costoNos / max) * 100 + '%' }} /></div>
               <b>{pesos(costoNos)}</b>
             </div>
@@ -249,7 +249,7 @@ function ComoFunciona() {
     ['Subís tu Excel', 'Cliente, email, teléfono, monto y número de factura. Más adelante, conexión directa con tu sistema.'],
     ['Revisamos y te mostramos', 'Detectamos las columnas y quién está atrasado, ordenado por monto y días.'],
     ['Seguimos a cada cliente', 'Emails los primeros días, después WhatsApp y una llamada. Siempre en nombre de tu empresa.'],
-    ['Te pagan a vos', 'Cada mes comparamos tu lista de facturas. Te facturamos el 5% de lo cobrado en los 60 días.'],
+    ['Te pagan a vos', 'Cada mes comparamos tu lista de facturas. Te facturamos el 3% de lo cobrado en los 60 días.'],
   ]
   return (
     <section className="sec negro" id="como">
@@ -551,7 +551,7 @@ function Simulacion({ f, empresa }) {
                   <p>{rellenar(p.texto, vars)}</p>
                   <div className="resumen">
                     <div><b>{pesos(f.monto)}</b><span>cobraste</span></div>
-                    <div><b>{pesos(f.monto * COMISION)}</b><span>nuestra comisión (5%)</span></div>
+                    <div><b>{pesos(f.monto * COMISION)}</b><span>nuestra comisión (3%)</span></div>
                     <div><b>{pesos(f.monto * (1 - COMISION))}</b><span>te queda</span></div>
                   </div>
                 </div>
@@ -576,14 +576,14 @@ function Precio() {
         <div>
           <h2 className="titulo">Pagás solo si cobrás</h2>
           <ul className="puntos">
-            <li>5% de cada factura que tu cliente pague dentro de los {VENTANA_DIAS} días desde nuestro primer mensaje.</li>
+            <li>3% de cada factura que tu cliente pague dentro de los {VENTANA_DIAS} días desde nuestro primer mensaje.</li>
             <li>Sin abono mensual, sin costo de alta, sin permanencia.</li>
             <li>Lo verificamos comparando tu lista de facturas cada mes.</li>
             <li>La plata entra directo a tu cuenta. Nunca pasa por nosotros.</li>
           </ul>
         </div>
         <div className="precio-num">
-          <b>5%</b>
+          <b>3%</b>
           <span>de lo recuperado</span>
           <a className="boton negro-b" href="#demo">Probá la demo</a>
         </div>
@@ -596,7 +596,7 @@ function Preguntas() {
   const qs = [
     ['¿Mis clientes se van a enojar?', 'Los mensajes son cordiales y van en nombre de tu empresa. Arrancamos con un recordatorio amable y subimos el tono de a poco. Podés pausar a cualquier cliente cuando quieras.'],
     ['¿Tengo que cambiar mi sistema?', 'No. Alcanza con exportar un Excel o CSV con tus facturas pendientes.'],
-    ['¿Ustedes cobran la plata?', 'No. Tu cliente te transfiere a vos, como siempre. Nosotros hacemos el seguimiento y te facturamos el 5% de lo recuperado.'],
+    ['¿Ustedes cobran la plata?', 'No. Tu cliente te transfiere a vos, como siempre. Nosotros hacemos el seguimiento y te facturamos el 3% de lo recuperado.'],
     ['¿Qué pasa si un cliente no paga?', 'No pagás nada por esa factura. Te pasamos el historial completo de mensajes y respuestas para que decidas el próximo paso.'],
     ['¿Sirve para cuotas o consumidores?', 'Está pensado para facturas entre empresas, no para cobros recurrentes ni deudas de consumidores.'],
   ]

@@ -6,7 +6,7 @@ Sitio en castellano rioplatense para un servicio de cobranza automatizada para p
 
 ## Qué tiene
 
-- Landing con beneficios y precio (5% de lo recuperado, sin abono mensual).
+- Landing con beneficios y precio (3% de lo recuperado, sin abono mensual).
 - Calculadora de ahorro por mes.
 - Comparación con descontar facturas o cheques en un banco o financiera (las tasas son estimaciones editables).
 - Demo: subís un Excel o CSV, detectamos las columnas (cliente, email, teléfono, monto, factura y, opcional, vencimiento), te mostramos lo que entendimos y simulamos la secuencia del día 1 al día 20, hasta el pago.
@@ -26,6 +26,6 @@ Cada push a `main` publica el sitio en GitHub Pages con `.github/workflows/pages
 
 ## Reglas (en `src/data.js`)
 
-- Comisión: 5% de lo recuperado.
+- Comisión: 3% de lo recuperado.
 - Recuperada: pagada dentro de los 60 días desde el primer mensaje, verificado comparando la lista de facturas cada mes.
 - La plata nunca pasa por el servicio: el cliente le paga directo a la pyme.

@@ -1,6 +1,6 @@
 // Reglas del servicio, datos de ejemplo (ficticios) y textos de la secuencia.
 
-export const COMISION = 0.05 // 5% de lo recuperado, sin abono mensual
+export const COMISION = 0.03 // 3% de lo recuperado, sin abono mensual
 export const VENTANA_DIAS = 60 // cuenta como recuperada si se paga dentro de 60 días del primer mensaje
 
 export const pesos = (n) =>
