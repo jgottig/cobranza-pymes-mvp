@@ -1,4 +1,7 @@
-cliente,cuit,email,telefono,factura,monto,vencimiento
-Distribuidora Los Álamos SRL,30-71234567-1,administracion@losalamos.example,+54 9 341 555-0101,A-0001-00001234,845000,15/10/2026
-Metalúrgica Funes SA,30-70987654-2,pagos@metfunes.example,+54 9 341 555-0102,A-0001-00001251,1320000,02/11/2026
-Imprenta Pellegrini,20-28765432-3,imprenta@pellegrini.example,+54 9 341 555-0103,B-0002-00000388,212500,20/11/2026
+cliente,email,telefono,monto,factura,vencimiento
+Metalúrgica Funes SA,pagos@metfunes.example,+54 9 341 555-0102,1320000,A-0001-00001251,02/11/2026
+Distribuidora Los Álamos SRL,administracion@losalamos.example,+54 9 341 555-0101,845000,A-0001-00001234,15/10/2026
+Constructora Oroño SA,tesoreria@corono.example,+54 9 341 555-0104,2480000,A-0001-00001198,08/09/2026
+Agroinsumos del Sur SRL,cuentas@agrosur.example,+54 9 3462 55-0105,958000,A-0001-00001270,26/11/2026
+Imprenta Pellegrini,imprenta@pellegrini.example,+54 9 341 555-0103,212500,B-0002-00000388,05/12/2026
+Ferretería Industrial Baigorria,compras@fibaigorria.example,+54 9 341 555-0108,433000,A-0001-00001222,18/11/2026

@@ -1,152 +1,84 @@
-// Datos de ejemplo (ficticios) y reglas del servicio.
+// Reglas del servicio, datos de ejemplo (ficticios) y textos de la secuencia.
 
 export const COMISION = 0.05 // 5% de lo recuperado, sin abono mensual
 export const VENTANA_DIAS = 60 // cuenta como recuperada si se paga dentro de 60 días del primer mensaje
-export const DIAS_HASTA_PRIMER_CONTACTO = 3 // empezamos a contactar 3 días después del vencimiento
-
-const DIA = 86400000
-
-export function hoy() {
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  return d
-}
-
-export function sumarDias(fecha, n) {
-  return new Date(fecha.getTime() + n * DIA)
-}
-
-export function diasEntre(a, b) {
-  return Math.round((b - a) / DIA)
-}
 
 export const pesos = (n) =>
-  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(n)
+  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(Math.round(n || 0))
+
+export const numero = (n) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(Math.round(n || 0))
 
 export const fecha = (d) =>
-  d ? d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
+  d ? d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''
 
-// La escalera de recordatorios. "dia" cuenta desde el primer mensaje.
-export const ESCALERA = [
+// Columnas que necesitamos en el Excel o CSV
+export const CAMPOS = [
+  { id: 'cliente', nombre: 'Cliente', obligatorio: true, que: 'Razón social de quien te debe', ej: 'Metalúrgica Funes SA',
+    alias: ['cliente', 'razon social', 'deudor', 'empresa', 'nombre', 'nombre cliente'] },
+  { id: 'email', nombre: 'Email', obligatorio: true, que: 'Correo de contacto para cobranzas', ej: 'pagos@metfunes.example',
+    alias: ['email', 'e-mail', 'mail', 'correo', 'correo electronico', 'email contacto'] },
+  { id: 'telefono', nombre: 'Teléfono', obligatorio: true, que: 'Celular para WhatsApp y llamadas', ej: '+54 9 341 555-0102',
+    alias: ['telefono', 'tel', 'celular', 'whatsapp', 'movil', 'telefono contacto'] },
+  { id: 'monto', nombre: 'Monto', obligatorio: true, que: 'Importe pendiente en pesos', ej: '1320000',
+    alias: ['monto', 'importe', 'total', 'saldo', 'deuda', 'importe pendiente'] },
+  { id: 'factura', nombre: 'Factura', obligatorio: true, que: 'Número de factura o comprobante', ej: 'A-0001-00001251',
+    alias: ['factura', 'nro factura', 'numero factura', 'n factura', 'comprobante', 'numero', 'nro'] },
+  { id: 'vencimiento', nombre: 'Vencimiento', obligatorio: false, que: 'Fecha de vencimiento (dd/mm/aaaa)', ej: '02/11/2026',
+    alias: ['vencimiento', 'vto', 'fecha vencimiento', 'fecha de vencimiento', 'vence'] },
+]
+
+export const EJEMPLO = [
+  { cliente: 'Metalúrgica Funes SA', email: 'pagos@metfunes.example', telefono: '+54 9 341 555-0102', monto: 1320000, factura: 'A-0001-00001251', vencimiento: '02/11/2026' },
+  { cliente: 'Distribuidora Los Álamos SRL', email: 'administracion@losalamos.example', telefono: '+54 9 341 555-0101', monto: 845000, factura: 'A-0001-00001234', vencimiento: '15/10/2026' },
+  { cliente: 'Constructora Oroño SA', email: 'tesoreria@corono.example', telefono: '+54 9 341 555-0104', monto: 2480000, factura: 'A-0001-00001198', vencimiento: '08/09/2026' },
+  { cliente: 'Agroinsumos del Sur SRL', email: 'cuentas@agrosur.example', telefono: '+54 9 3462 55-0105', monto: 958000, factura: 'A-0001-00001270', vencimiento: '26/11/2026' },
+  { cliente: 'Imprenta Pellegrini', email: 'imprenta@pellegrini.example', telefono: '+54 9 341 555-0103', monto: 212500, factura: 'B-0002-00000388', vencimiento: '05/12/2026' },
+  { cliente: 'Ferretería Industrial Baigorria', email: 'compras@fibaigorria.example', telefono: '+54 9 341 555-0108', monto: 433000, factura: 'A-0001-00001222', vencimiento: '18/11/2026' },
+]
+
+// La historia de éxito: del día 1 al día 20, cuando el cliente paga.
+// tipo: email | whatsapp | llamada | respuesta | pago
+export const HISTORIA = [
   {
-    dia: 0,
-    canal: 'Email',
-    titulo: 'Recordatorio amable',
-    asunto: 'Factura {nro} vencida el {venc}',
-    texto:
-      'Hola, equipo de {cliente}:\n\nLes escribimos de parte de {empresa}. Según nuestros registros, la factura {nro} por {monto} venció el {venc}.\n\nSi ya la abonaron, desestimen este mensaje y gracias. Si no, pueden transferir a los datos de siempre. Ante cualquier duda, respondan este correo.\n\nSaludos,\nAdministración de {empresa}',
+    dia: 1, tipo: 'email', estado: 'Enviado · abierto a las 10:42',
+    asunto: 'Factura {factura} pendiente de pago',
+    texto: 'Hola, equipo de {cliente}:\n\nLes escribimos de parte de {empresa}. La factura {factura} por {monto} figura pendiente de pago{venc}.\n\nSi ya la abonaron, desestimen este mensaje y gracias. Si no, pueden transferir a los datos de siempre.\n\nSaludos,\nAdministración de {empresa}',
   },
   {
-    dia: 4,
-    canal: 'Email',
-    titulo: 'Segundo aviso',
-    asunto: 'Seguimos esperando el pago de la factura {nro}',
-    texto:
-      'Hola, equipo de {cliente}:\n\nVolvemos a escribirles por la factura {nro} de {monto}, que lleva {dias} días vencida. ¿Nos confirman una fecha de pago? Si hay algún problema con la factura, avísennos y lo revisamos.\n\nGracias,\nAdministración de {empresa}',
+    dia: 2, tipo: 'email', estado: 'Enviado · abierto',
+    asunto: '¿Les llegó la factura {factura}?',
+    texto: 'Hola de nuevo:\n\nQueremos confirmar que la factura {factura} les haya llegado bien. Se la reenviamos adjunta. Si hay algún dato para corregir (razón social, orden de compra, importe), avísennos y la rehacemos hoy.\n\nGracias,\nAdministración de {empresa}',
   },
   {
-    dia: 8,
-    canal: 'WhatsApp',
-    titulo: 'Mensaje directo',
-    texto:
-      'Hola, ¿qué tal? Te escribo de {empresa} por la factura {nro} de {monto}, vencida hace {dias} días. ¿Me confirmás cuándo la pueden pagar? Si ya está paga, avisame y lo marco. ¡Gracias!',
+    dia: 3, tipo: 'email', estado: 'Enviado · sin respuesta',
+    asunto: 'Datos para transferir · factura {factura}',
+    texto: 'Hola:\n\nPara que les resulte más fácil, les dejamos los datos para el pago de la factura {factura} ({monto}). Con el comprobante de transferencia alcanza: lo registramos nosotros.\n\nSaludos,\nAdministración de {empresa}',
   },
   {
-    dia: 13,
-    canal: 'WhatsApp',
-    titulo: 'Propuesta de fecha',
-    texto:
-      'Hola de nuevo, soy de {empresa}. La factura {nro} sigue pendiente. ¿Te sirve que agendemos una fecha de pago? Respondeme con un día y lo dejamos anotado.',
+    dia: 4, tipo: 'email', estado: 'Enviado · sin respuesta',
+    asunto: '¿Qué fecha de pago tienen prevista?',
+    texto: 'Hola:\n\n¿Nos confirman en qué fecha tienen prevista la transferencia de la factura {factura}? Con una fecha estimada nos alcanza para ordenar nuestra caja.\n\nMuchas gracias,\nAdministración de {empresa}',
   },
   {
-    dia: 20,
-    canal: 'Llamada',
-    titulo: 'Llamada de una persona del equipo',
-    texto:
-      'Guion: "Hola, ¿hablo con administración de {cliente}? Te llamo de parte de {empresa} por la factura {nro} de {monto}, vencida hace {dias} días. ¿Me podés decir cuándo está prevista la transferencia?" Se anota la fecha prometida y se manda confirmación por WhatsApp.',
+    dia: 7, tipo: 'whatsapp', estado: 'Enviado al {telefono} · leído',
+    texto: 'Hola, ¿qué tal? Te escribo de {empresa} por la factura {factura} de {monto}. ¿Me confirmás cuándo la pueden pagar? Si ya está paga, avisame y lo marco. ¡Gracias!',
   },
   {
-    dia: 30,
-    canal: 'Voz IA',
-    titulo: 'Llamada con voz IA',
-    proximamente: true,
-    texto:
-      'Próximamente: una llamada automática con voz natural que pregunta la fecha de pago y la deja registrada en el panel.',
+    dia: 9, tipo: 'respuesta', estado: 'Respuesta de {cliente} por WhatsApp',
+    texto: '"Hola, sí. La factura está en el circuito de aprobación, en estos días sale."',
   },
   {
-    dia: 45,
-    canal: 'Aviso a vos',
-    titulo: 'Te avisamos para decidir',
-    texto:
-      'Si después de 45 días no hay respuesta, te avisamos con el historial completo para que decidas el próximo paso con ese cliente.',
+    dia: 14, tipo: 'whatsapp', estado: 'Enviado al {telefono} · leído',
+    texto: 'Hola de nuevo, soy de {empresa}. ¿Pudo salir la aprobación de la factura {factura}? Si te sirve, agendamos una fecha de pago y la dejo anotada.',
+  },
+  {
+    dia: 20, tipo: 'llamada', estado: 'Llamada al {telefono} · 3 min 40 s',
+    texto: '—Hola, ¿hablo con administración de {cliente}? Te llamo de parte de {empresa} por la factura {factura} de {monto}.\n—Sí, justo la tengo acá. Ya está aprobada.\n—Buenísimo. ¿La pueden transferir hoy?\n—Sí, la cargo ahora en el banco y te mando el comprobante.\n—Perfecto, muchas gracias.',
+  },
+  {
+    dia: 20, tipo: 'pago', estado: 'Pago acreditado en tu cuenta',
+    texto: '{cliente} transfirió {monto}. La plata entró directo a tu cuenta: nunca pasa por nosotros.',
   },
 ]
 
-export function rellenar(texto, v) {
-  return texto.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? `{${k}}`))
-}
-
-// Facturas ficticias: [cliente, cuit, email, telefono, nro, monto, días desde el vencimiento, pagada X días después del primer mensaje]
-const FILAS = [
-  ['Distribuidora Los Álamos SRL', '30-71234567-1', 'administracion@losalamos.example', '+54 9 341 555-0101', 'A-0001-00001234', 845000, 62, null],
-  ['Distribuidora Los Álamos SRL', '30-71234567-1', 'administracion@losalamos.example', '+54 9 341 555-0101', 'A-0001-00001262', 390000, 31, null],
-  ['Metalúrgica Funes SA', '30-70987654-2', 'pagos@metfunes.example', '+54 9 341 555-0102', 'A-0001-00001251', 1320000, 44, null],
-  ['Imprenta Pellegrini', '20-28765432-3', 'imprenta@pellegrini.example', '+54 9 341 555-0103', 'B-0002-00000388', 212500, 9, null],
-  ['Constructora Oroño SA', '30-71555222-4', 'tesoreria@corono.example', '+54 9 341 555-0104', 'A-0001-00001198', 2480000, 97, null],
-  ['Constructora Oroño SA', '30-71555222-4', 'tesoreria@corono.example', '+54 9 341 555-0104', 'A-0001-00001240', 610000, 52, null],
-  ['Agroinsumos del Sur SRL', '30-71888333-5', 'cuentas@agrosur.example', '+54 9 3462 55-0105', 'A-0001-00001270', 958000, 18, null],
-  ['Transportes Fisherton SRL', '30-71444111-6', 'admin@tfisherton.example', '+54 9 341 555-0106', 'A-0001-00001275', 174000, 5, null],
-  ['Estudio Gráfico Alberdi', '20-31222444-7', 'hola@egalberdi.example', '+54 9 341 555-0107', 'B-0002-00000401', 98500, 2, null],
-  ['Ferretería Industrial Baigorria', '30-71666777-8', 'compras@fibaigorria.example', '+54 9 341 555-0108', 'A-0001-00001222', 433000, 26, null],
-  // Ya pagadas después de nuestros mensajes
-  ['Metalúrgica Funes SA', '30-70987654-2', 'pagos@metfunes.example', '+54 9 341 555-0102', 'A-0001-00001180', 760000, 70, 21],
-  ['Agroinsumos del Sur SRL', '30-71888333-5', 'cuentas@agrosur.example', '+54 9 3462 55-0105', 'A-0001-00001195', 1185000, 58, 9],
-  ['Transportes Fisherton SRL', '30-71444111-6', 'admin@tfisherton.example', '+54 9 341 555-0106', 'A-0001-00001201', 322000, 40, 14],
-  ['Ferretería Industrial Baigorria', '30-71666777-8', 'compras@fibaigorria.example', '+54 9 341 555-0108', 'A-0001-00001166', 540000, 88, 33],
-  ['Imprenta Pellegrini', '20-28765432-3', 'imprenta@pellegrini.example', '+54 9 341 555-0103', 'B-0002-00000352', 156000, 35, 4],
-]
-
-export function facturasDeEjemplo() {
-  const h = hoy()
-  return FILAS.map(([cliente, cuit, email, tel, nro, monto, dVenc, pagoTras], i) => {
-    const venc = sumarDias(h, -dVenc)
-    const f = { id: 'f' + i, cliente, cuit, email, tel, nro, monto, venc, pagadaEl: null }
-    if (pagoTras != null) f.pagadaEl = sumarDias(venc, DIAS_HASTA_PRIMER_CONTACTO + pagoTras)
-    return f
-  })
-}
-
-// Primer mensaje de una factura (null si todavía no corresponde contactar)
-export function primerMensaje(f, h = hoy()) {
-  const d = sumarDias(f.venc, DIAS_HASTA_PRIMER_CONTACTO)
-  return d <= h ? d : null
-}
-
-// Recuperada = pagada dentro de los 60 días desde el primer mensaje
-export function esRecuperada(f) {
-  if (!f.pagadaEl) return false
-  const p = sumarDias(f.venc, DIAS_HASTA_PRIMER_CONTACTO)
-  const d = diasEntre(p, f.pagadaEl)
-  return d >= 0 && d <= VENTANA_DIAS
-}
-
-export function agruparDeudores(facturas, h = hoy()) {
-  const map = new Map()
-  for (const f of facturas) {
-    if (f.pagadaEl || f.venc >= h) continue
-    if (!map.has(f.cliente)) map.set(f.cliente, { cliente: f.cliente, cuit: f.cuit, email: f.email, tel: f.tel, facturas: [] })
-    map.get(f.cliente).facturas.push(f)
-  }
-  return [...map.values()]
-    .map((d) => {
-      const total = d.facturas.reduce((s, f) => s + f.monto, 0)
-      const masVieja = d.facturas.reduce((a, b) => (a.venc < b.venc ? a : b))
-      const atraso = diasEntre(masVieja.venc, h)
-      const inicio = primerMensaje(masVieja, h)
-      const diasSecuencia = inicio ? diasEntre(inicio, h) : null
-      let etapa = -1
-      if (diasSecuencia != null) ESCALERA.forEach((p, i) => { if (!p.proximamente && p.dia <= diasSecuencia) etapa = i })
-      return { ...d, total, masVieja, atraso, inicio, diasSecuencia, etapa }
-    })
-    .sort((a, b) => b.total - a.total)
-}
+export const rellenar = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ''))
