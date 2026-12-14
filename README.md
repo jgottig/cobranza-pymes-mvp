@@ -6,11 +6,12 @@ Sitio en castellano rioplatense para un servicio de cobranza automatizada para p
 
 ## Qué tiene
 
-- Landing con beneficios y precio (3% de lo recuperado, sin abono mensual).
-- Calculadora de ahorro por mes.
-- Comparación con descontar facturas o cheques en un banco o financiera (las tasas son estimaciones editables).
-- Demo: subís un Excel o CSV, detectamos las columnas (cliente, email, teléfono, monto, factura y, opcional, vencimiento), te mostramos lo que entendimos y simulamos la secuencia del día 1 al día 20, hasta el pago.
-- Archivos de ejemplo: `public/ejemplo-facturas.xlsx` y `public/ejemplo-facturas.csv`.
+Una sola página corta:
+
+- Titular y precio: 3% de lo recuperado, sin abono mensual.
+- Comparación con vender la factura a un banco o financiera (la tasa es una estimación editable).
+- Demo: las columnas que necesita el Excel (cliente, email, teléfono, monto, factura y, opcional, vencimiento), archivos de ejemplo, carga del Excel o CSV, detección de columnas y la secuencia del día 1 al día 20, hasta el pago.
+- Agendá una demo de 15 minutos: el link de reservas va en `AGENDA_URL`, en `src/App.jsx` (pendiente).
 
 ## Tecnología
 

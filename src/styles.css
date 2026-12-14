@@ -196,3 +196,18 @@ details p{margin:0 0 20px;max-width:70ch;color:var(--sub)}
 .pie{background:var(--tinta);color:var(--papel);padding:40px 0}
 .pie .logo span{color:var(--lima)}
 .pie p{opacity:.75;font-size:14px;max-width:70ch}
+
+/* Versión corta: chips de columnas, demo en dos columnas y agenda */
+.demo-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.demo-dos .paso-demo{margin-top:0}
+.chips{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px}
+.chips li{display:grid;border:2px solid var(--tinta);padding:8px 12px;background:var(--lima)}
+.chips li.opc{background:var(--papel)}
+.chips b{font:800 16px var(--disp)}
+.chips span{font-size:13px;color:var(--sub)}
+.agenda{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:48px;align-items:center}
+.agenda .sub{color:var(--tinta);margin-bottom:24px}
+.agenda-box{background:var(--papel);border:2px solid var(--tinta);box-shadow:10px 10px 0 var(--tinta);padding:28px;display:grid;gap:8px;justify-items:start}
+.agenda-box b{font:900 clamp(40px,5vw,64px)/1 var(--disp);letter-spacing:-.04em}
+.agenda-box .boton{margin-top:14px}
+@media (max-width:860px){.demo-dos,.agenda{grid-template-columns:minmax(0,1fr)}}

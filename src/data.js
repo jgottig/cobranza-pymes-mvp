@@ -40,44 +40,44 @@ export const EJEMPLO = [
 // tipo: email | whatsapp | llamada | respuesta | pago
 export const HISTORIA = [
   {
-    dia: 1, tipo: 'email', estado: 'Enviado · abierto a las 10:42',
+    dia: 1, tipo: 'email', estado: 'Enviado · abierto',
     asunto: 'Factura {factura} pendiente de pago',
-    texto: 'Hola, equipo de {cliente}:\n\nLes escribimos de parte de {empresa}. La factura {factura} por {monto} figura pendiente de pago{venc}.\n\nSi ya la abonaron, desestimen este mensaje y gracias. Si no, pueden transferir a los datos de siempre.\n\nSaludos,\nAdministración de {empresa}',
+    texto: 'Hola, equipo de {cliente}: la factura {factura} por {monto} figura pendiente de pago{venc}. Si ya la abonaron, desestimen este mensaje. ¡Gracias!',
   },
   {
     dia: 2, tipo: 'email', estado: 'Enviado · abierto',
     asunto: '¿Les llegó la factura {factura}?',
-    texto: 'Hola de nuevo:\n\nQueremos confirmar que la factura {factura} les haya llegado bien. Se la reenviamos adjunta. Si hay algún dato para corregir (razón social, orden de compra, importe), avísennos y la rehacemos hoy.\n\nGracias,\nAdministración de {empresa}',
+    texto: 'Se la reenviamos adjunta. Si hay que corregir algún dato, avísennos y la rehacemos hoy.',
   },
   {
     dia: 3, tipo: 'email', estado: 'Enviado · sin respuesta',
-    asunto: 'Datos para transferir · factura {factura}',
-    texto: 'Hola:\n\nPara que les resulte más fácil, les dejamos los datos para el pago de la factura {factura} ({monto}). Con el comprobante de transferencia alcanza: lo registramos nosotros.\n\nSaludos,\nAdministración de {empresa}',
+    asunto: 'Datos para transferir · {factura}',
+    texto: 'Les dejamos los datos para el pago de {monto}. Con el comprobante de transferencia alcanza.',
   },
   {
     dia: 4, tipo: 'email', estado: 'Enviado · sin respuesta',
     asunto: '¿Qué fecha de pago tienen prevista?',
-    texto: 'Hola:\n\n¿Nos confirman en qué fecha tienen prevista la transferencia de la factura {factura}? Con una fecha estimada nos alcanza para ordenar nuestra caja.\n\nMuchas gracias,\nAdministración de {empresa}',
+    texto: '¿Nos confirman en qué fecha piensan transferir? Con una fecha estimada nos alcanza.',
   },
   {
     dia: 7, tipo: 'whatsapp', estado: 'Enviado al {telefono} · leído',
-    texto: 'Hola, ¿qué tal? Te escribo de {empresa} por la factura {factura} de {monto}. ¿Me confirmás cuándo la pueden pagar? Si ya está paga, avisame y lo marco. ¡Gracias!',
+    texto: 'Hola, te escribo de {empresa} por la factura {factura} de {monto}. ¿Me confirmás cuándo la pueden pagar?',
   },
   {
-    dia: 9, tipo: 'respuesta', estado: 'Respuesta de {cliente} por WhatsApp',
-    texto: '"Hola, sí. La factura está en el circuito de aprobación, en estos días sale."',
+    dia: 9, tipo: 'respuesta', estado: '{cliente} respondió',
+    texto: '"Hola, sí. Está en el circuito de aprobación, en estos días sale."',
   },
   {
     dia: 14, tipo: 'whatsapp', estado: 'Enviado al {telefono} · leído',
-    texto: 'Hola de nuevo, soy de {empresa}. ¿Pudo salir la aprobación de la factura {factura}? Si te sirve, agendamos una fecha de pago y la dejo anotada.',
+    texto: 'Hola de nuevo. ¿Pudo salir la aprobación? Si querés, dejamos anotada una fecha de pago.',
   },
   {
-    dia: 20, tipo: 'llamada', estado: 'Llamada al {telefono} · 3 min 40 s',
-    texto: '—Hola, ¿hablo con administración de {cliente}? Te llamo de parte de {empresa} por la factura {factura} de {monto}.\n—Sí, justo la tengo acá. Ya está aprobada.\n—Buenísimo. ¿La pueden transferir hoy?\n—Sí, la cargo ahora en el banco y te mando el comprobante.\n—Perfecto, muchas gracias.',
+    dia: 20, tipo: 'llamada', estado: 'Llamada al {telefono} · 3 min',
+    texto: '—Te llamo de {empresa} por la factura {factura}.\n—Sí, ya está aprobada.\n—¿La pueden transferir hoy?\n—Sí, la cargo ahora y te mando el comprobante.',
   },
   {
     dia: 20, tipo: 'pago', estado: 'Pago acreditado en tu cuenta',
-    texto: '{cliente} transfirió {monto}. La plata entró directo a tu cuenta: nunca pasa por nosotros.',
+    texto: '{cliente} transfirió {monto} directo a tu cuenta.',
   },
 ]
 
