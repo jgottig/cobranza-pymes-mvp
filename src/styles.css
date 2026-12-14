@@ -211,3 +211,22 @@ details p{margin:0 0 20px;max-width:70ch;color:var(--sub)}
 .agenda-box b{font:900 clamp(40px,5vw,64px)/1 var(--disp);letter-spacing:-.04em}
 .agenda-box .boton{margin-top:14px}
 @media (max-width:860px){.demo-dos,.agenda{grid-template-columns:minmax(0,1fr)}}
+
+/* Ronda de conversión: garantías, control, etiqueta de ejemplo, CTA al final de la demo y barra en el celular */
+.garantias{margin:16px 0 0;font-weight:600;font-size:15px;opacity:.9}
+.fac{position:relative}
+.etiqueta{position:absolute;top:-14px;right:16px;background:var(--tinta);color:var(--papel);font:800 12px var(--disp);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px}
+.grilla3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--linea);margin-top:24px}
+.grilla3 .ben h3{margin-top:0}
+@media(max-width:800px){.grilla3{grid-template-columns:minmax(0,1fr)}}
+.fin-sim{margin-top:20px;display:grid;gap:8px;justify-items:start}
+.fin-sim p{margin:0}
+.barra-movil{display:none}
+@media(max-width:700px){
+  .barra-movil{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;justify-content:center;min-height:56px;background:var(--lima);color:var(--tinta);border-top:2px solid var(--tinta);font:800 17px var(--disp);text-decoration:none}
+  body{padding-bottom:56px}
+  .hero h1{font-size:clamp(34px,9vw,44px)}
+  .fac{transform:none;box-shadow:8px 8px 0 var(--tinta)}
+  .ev{grid-template-columns:minmax(0,1fr)}
+  .ev-dia{padding:8px 12px;font-size:16px}
+}

@@ -13,6 +13,7 @@ export default function App() {
       <Cabecera />
       <main>
         <Hero />
+        <Control />
         <Comparacion />
         <Demo />
         <Agenda />
@@ -23,6 +24,7 @@ export default function App() {
           <p>Sitio de demostración. Empresas, montos y contactos ficticios: no se envía ningún mensaje real.</p>
         </div>
       </footer>
+      <a className="barra-movil" href="#agenda">Agendá una demo de 15 minutos</a>
     </>
   )
 }
@@ -57,6 +59,7 @@ function Hero() {
             <a className="boton lima" href="#demo">Probá la demo</a>
             <a className="boton linea-b" href="#agenda">Agendá 15 minutos</a>
           </div>
+          <p className="garantias">Sin abono · Sin permanencia · Empezás con un Excel</p>
         </div>
         <FacturaHero />
       </div>
@@ -73,6 +76,7 @@ function FacturaHero() {
   const pasos = [1, 2, 3, 4, 7, 14, 20]
   return (
     <div className="fac" aria-label="Ejemplo de una factura cobrada">
+      <span className="etiqueta">Ejemplo</span>
       <div className="fac-top">
         <span>FACTURA A-0001-00001251</span>
         <span>Metalúrgica Funes SA</span>
@@ -94,6 +98,31 @@ function FacturaHero() {
         <span>Email · Email · Email · Email · WhatsApp · WhatsApp · Llamada</span>
       </div>
     </div>
+  )
+}
+
+/* ---------------- Control y tono ---------------- */
+
+function Control() {
+  const items = [
+    ['Te enterás de todo', 'Te copiamos en el primer y en el último email, y te mandamos un resumen todos los días.'],
+    ['Tono amable', 'Mensajes cordiales en nombre de tu empresa. Cuidamos la relación con tu cliente.'],
+    ['Una persona para los reclamos', 'Si tu cliente discute la factura, lo atiende una persona, no un mensaje automático.'],
+  ]
+  return (
+    <section className="sec" id="control">
+      <div className="ancho">
+        <h2 className="titulo">Vos seguís teniendo el control</h2>
+        <div className="grilla3">
+          {items.map(([t, d]) => (
+            <article key={t} className="ben">
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -128,7 +157,7 @@ function Comparacion() {
     <section className="sec" id="comparacion">
       <div className="ancho">
         <h2 className="titulo">Vender tu factura o gestionar su cobro</h2>
-        <p className="sub">Descontarla en un banco o financiera cuesta intereses aunque tu cliente pague. Con nosotros pagás 3%, solo si cobrás.</p>
+        <p className="sub">Descontarla en un banco o financiera cuesta intereses aunque tu cliente pague. Con nosotros pagás 3% de lo que tu cliente pague en los 60 días desde el primer mensaje.</p>
         <div className="comp">
           <div className="calc-in claro">
             <Campo id="f-m" label="Monto de la factura" valor={monto} set={setMonto} sufijo="$" paso={50000} />
@@ -432,7 +461,13 @@ function Simulacion({ f, empresa }) {
           </li>
         ))}
       </ol>
-      {terminado && <p className="chico">Simulación: no se envió ningún email, WhatsApp ni llamada.</p>}
+      {terminado && (
+        <div className="fin-sim">
+          <p className="chico">Simulación: no se envió ningún email, WhatsApp ni llamada.</p>
+          <p><b>¿Lo vemos con tus facturas reales?</b></p>
+          <a className="boton negro-b" href="#agenda">Agendá 15 minutos</a>
+        </div>
+      )}
     </div>
   )
 }
@@ -446,12 +481,13 @@ function Agenda() {
       <div className="ancho agenda">
         <div>
           <h2 className="titulo">Agendá una demo de 15 minutos</h2>
-          <p className="sub">Elegís un horario libre y te mostramos cómo funcionaría con tus facturas.</p>
-          <ul className="puntos">
-            <li>3% de lo que cobrás en los 60 días desde el primer mensaje.</li>
-            <li>Sin abono mensual, sin costo de alta, sin permanencia.</li>
-            <li>La plata entra directo a tu cuenta, nunca pasa por nosotros.</li>
-          </ul>
+          <p className="sub">Elegís un horario libre y lo vemos por videollamada.</p>
+          <ol className="puntos">
+            <li>Leemos tu Excel en el momento.</li>
+            <li>Te mostramos los mensajes que recibiría cada cliente.</li>
+            <li>Calculamos cuánto pagarías con tus números.</li>
+          </ol>
+          <p className="chico">Estamos sumando las primeras pymes al piloto.</p>
         </div>
         <div className="agenda-box">
           <b>15 min</b>
