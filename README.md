@@ -8,7 +8,7 @@ Sitio en castellano rioplatense para un servicio de cobranza automatizada para p
 
 Una sola página corta:
 
-- Titular y precio: 3% de lo recuperado, sin abono mensual.
+- Titular y precio: 2,5% de lo recuperado, sin abono mensual.
 - Comparación con vender la factura a un banco o financiera (la tasa es una estimación editable).
 - Demo: las columnas que necesita el Excel (cliente, email, teléfono, monto, factura y vencimiento), archivos de ejemplo, carga del Excel o CSV, detección de columnas y la secuencia del día 1 al día 20, hasta el pago.
 - Empezá ahora (`#empezar`, en `src/Alta.jsx`): alta en modo demo con datos de la empresa, condiciones (borrador pendiente de revisión legal) y carga del Excel. No hay backend: no se crea ninguna cuenta y no se guarda ni se envía nada.
@@ -30,6 +30,6 @@ Cada push a `main` publica el sitio en GitHub Pages con `.github/workflows/pages
 
 ## Reglas (en `src/data.js`)
 
-- Comisión: 3% de lo recuperado.
+- Comisión: 2,5% de lo recuperado.
 - Recuperada: pagada dentro de los 60 días desde el primer mensaje, verificado comparando la lista de facturas cada mes.
 - La plata nunca pasa por el servicio: el cliente le paga directo a la pyme.

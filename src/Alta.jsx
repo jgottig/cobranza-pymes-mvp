@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { COMISION, VENTANA_DIAS, pesos } from './data.js'
+import { COMISION, PCT, VENTANA_DIAS, pesos } from './data.js'
 import { CargaFacturas } from './Carga.jsx'
 
 // Alta sin hablar con nadie: datos, condiciones y Excel.
@@ -106,7 +106,7 @@ function PasoDatos({ datos, setDatos, seguir }) {
 function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
   const ej = pesos(EJEMPLO_MONTO)
   const ejFee = pesos(EJEMPLO_MONTO * COMISION)
-  const pct = Math.round(COMISION * 100) + '%'
+  const pct = PCT
   const empresa = datos.empresa.trim() || 'tu empresa'
   return (
     <div className="paso-demo">
@@ -196,7 +196,7 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
 /* ---------------- 3 y 4. Facturas y resumen ---------------- */
 
 function PasoFacturas({ datos, listo, terminar }) {
-  const pct = Math.round(COMISION * 100) + '%'
+  const pct = PCT
   return (
     <>
       <h2 className="sub-alta">Subí tus facturas vencidas</h2>

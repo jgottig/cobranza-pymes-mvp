@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { COMISION, HISTORIA, pesos, rellenar } from './data.js'
+import { COMISION, HISTORIA, PCT, pesos, rellenar } from './data.js'
 import { CargaFacturas } from './Carga.jsx'
 import Alta from './Alta.jsx'
 import Panel from './Panel.jsx'
@@ -101,7 +101,7 @@ function Hero() {
       <div className="ancho hero-in">
         <div>
           <p className="kicker antes">Antes de la mora y de la vía legal</p>
-          <h1>Gestionamos el cobro de tus facturas vencidas. <em>Pagás 3% solo si cobrás.</em></h1>
+          <h1>Gestionamos el cobro de tus facturas vencidas. <em>Pagás {PCT} solo si cobrás.</em></h1>
           <p className="lead">
             Subís tu Excel y hacemos el seguimiento en tu nombre: emails, WhatsApp y una llamada. Tu cliente te paga directo a vos: la plata nunca pasa por nosotros.
           </p>
@@ -114,7 +114,7 @@ function Hero() {
         <FacturaHero />
       </div>
       <div className="ancho cifras">
-        <div><b>3%</b><span>solo sobre lo que se cobra</span></div>
+        <div><b>{PCT}</b><span>solo sobre lo que se cobra</span></div>
         <div><b>$0</b><span>de abono mensual</span></div>
         <div><b>Directo</b><span>a tu cuenta: la plata nunca pasa por nosotros</span></div>
       </div>
@@ -123,7 +123,7 @@ function Hero() {
 }
 
 function FacturaHero() {
-  const pasos = [1, 2, 3, 4, 7, 14, 20]
+  const pasos = [1, 2, 3, 4, 7, 12]
   return (
     <div className="fac" aria-label="Ejemplo de una factura cobrada">
       <span className="etiqueta">Ejemplo</span>
@@ -134,18 +134,18 @@ function FacturaHero() {
       <div className="fac-monto">{pesos(1320000)}</div>
       <div className="sellos">
         <span className="sello rojo">Vencida hace 44 días</span>
-        <span className="sello lima-s">Cobrada el día 20</span>
+        <span className="sello lima-s">Pagada el día 12</span>
       </div>
       <ol className="fac-linea">
         {pasos.map((d) => (
-          <li key={d} className={d === 20 ? 'fin' : ''}>
+          <li key={d} className={d === 12 ? 'fin' : ''}>
             <span className="punto" />
-            <span>Día {d}</span>
+            <span>{d === 12 ? 'Día 12 · pagó' : 'Día ' + d}</span>
           </li>
         ))}
       </ol>
       <div className="fac-pie">
-        <span>Email · Email · Email · Email · WhatsApp · WhatsApp · Llamada</span>
+        <span>4 emails y 1 WhatsApp: pagó el día 12, sin llegar a la llamada.</span>
       </div>
     </div>
   )
@@ -236,7 +236,7 @@ function Comparacion() {
     <section className="sec" id="comparacion">
       <div className="ancho">
         <h2 className="titulo">Vender tu factura o gestionar su cobro</h2>
-        <p className="sub">Descontarla en un banco o financiera cuesta intereses aunque tu cliente pague. Con nosotros pagás 3% de lo que tu cliente pague en los 60 días desde el primer mensaje.</p>
+        <p className="sub">Descontarla en un banco o financiera cuesta intereses aunque tu cliente pague. Con nosotros pagás {PCT} de lo que tu cliente pague en los 60 días desde el primer mensaje.</p>
         <div className="comp">
           <div className="calc-in claro">
             <Campo id="f-m" label="Monto de la factura" valor={monto} set={setMonto} sufijo="$" paso={50000} />
@@ -251,7 +251,7 @@ function Comparacion() {
               <b>{pesos(costoBanco)}</b>
             </div>
             <div className="barra-c">
-              <span>Gestionar el cobro con nosotros (3%)</span>
+              <span>Gestionar el cobro con nosotros ({PCT})</span>
               <div className="pista"><div className="lleno lima-b" style={{ width: (costoNos / max) * 100 + '%' }} /></div>
               <b>{pesos(costoNos)}</b>
             </div>
@@ -369,7 +369,7 @@ function Simulacion({ f, empresa }) {
                   <p>{rellenar(p.texto, vars)}</p>
                   <div className="resumen">
                     <div><b>{pesos(f.monto)}</b><span>cobraste</span></div>
-                    <div><b>{pesos(f.monto * COMISION)}</b><span>nuestra comisión (3%)</span></div>
+                    <div><b>{pesos(f.monto * COMISION)}</b><span>nuestra comisión ({PCT})</span></div>
                     <div><b>{pesos(f.monto * (1 - COMISION))}</b><span>te queda</span></div>
                   </div>
                 </div>

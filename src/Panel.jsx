@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { COMISION, fecha, pesos } from './data.js'
+import { COMISION, PCT, fecha, pesos } from './data.js'
 import { EMPRESA_DEMO, ESTADOS, FACTURAS } from './panelDatos.js'
 
 // Panel del cliente en MODO DEMO.
@@ -103,7 +103,7 @@ function Tablero({ salir }) {
       <dl className="kpis">
         <div><dt>Por cobrar</dt><dd className="mono">{pesos(resumen.aCobrar)}</dd><span>{resumen.abiertas} facturas abiertas</span></div>
         <div><dt>Cobrado</dt><dd className="mono">{pesos(resumen.cobrado)}</dd><span>últimos 60 días</span></div>
-        <div><dt>Comisión 3%</dt><dd className="mono">{pesos(resumen.comision)}</dd><span>solo sobre lo cobrado</span></div>
+        <div><dt>Comisión {PCT}</dt><dd className="mono">{pesos(resumen.comision)}</dd><span>solo sobre lo cobrado</span></div>
         <div><dt>Tasa de cobro</dt><dd className="mono">{resumen.tasa}%</dd><span>de las facturas reclamadas</span></div>
       </dl>
 
@@ -168,7 +168,7 @@ function Tablero({ salir }) {
 
       <div className="fin-alta">
         <h3>¿Querés esto para tus facturas?</h3>
-        <p>Subís tu Excel y empezamos. Pagás 3% solo de lo que cobres.</p>
+        <p>Subís tu Excel y empezamos. Pagás {PCT} solo de lo que cobres.</p>
         <div className="acciones">
           <a className="boton lima" href="#empezar">Empezá ahora</a>
           <a className="boton linea-n" href="#agenda">Agendá 15 minutos</a>
