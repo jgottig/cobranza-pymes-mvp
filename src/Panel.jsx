@@ -8,7 +8,9 @@ import { emailReal, pedirDemo } from './demoEnvio.js'
 
 // Panel del cliente: CUENTA DE EJEMPLO (usuario "test").
 // El usuario y la contraseña solo abren esta vista con datos inventados (se compara la huella SHA-256).
-// No se guarda nada (ni cookies ni almacenamiento del navegador) y al recargar se cierra.
+// No se guardan los datos (ni cookies ni almacenamiento del navegador) y al recargar se cierra. Lo único que
+// se guarda en el navegador, si quien da la demo lo usa, es la "clave de envío" que el servidor ya aceptó,
+// para no pedirla en cada reunión. Se borra en Ajustes y el servidor la sigue verificando en cada envío.
 // "Generar reclamo" con el email de ejemplo solo cambia lo que se ve. Si quien da la demo escribe un email
 // real, se manda UN email de verdad desde gestion@, pero solo con la "clave de envío", que verifica el
 // servidor (demoEnvio.js y supabase/functions/demo-reclamo). Las respuestas a ese email aparecen acá.
@@ -18,6 +20,9 @@ import { emailReal, pedirDemo } from './demoEnvio.js'
 const USUARIO_DEMO = EMPRESA_DEMO.usuario
 const HUELLA_DEMO = '786ffd852910dc25198b6a77d4580ab5b72690fb43506ac5edd945cfeebfd4c5'
 const PAUSA_HORAS = 72
+const CLAVE_GUARDADA = 'cp-clave-envio'
+const leerClave = () => { try { return window.localStorage.getItem(CLAVE_GUARDADA) || '' } catch { return '' } }
+const guardarClave = (c) => { try { if (c) window.localStorage.setItem(CLAVE_GUARDADA, c); else window.localStorage.removeItem(CLAVE_GUARDADA) } catch { /* sin almacenamiento */ } }
 // Cómo leemos cada respuesta (mismas categorías que la base)
 const CLASES = {
   pago_informado: 'dice que ya pagó', promesa_pago: 'promete una fecha de pago', pago_parcial: 'habla de un pago parcial',
@@ -116,11 +121,18 @@ function Tablero({ salir }) {
   const permiso = useRef(null) // { token, vence } solo en memoria
   const [envios, setEnvios] = useState({}) // id de factura -> { ref, para, vistas, hasta }
   const hayPermiso = () => !!permiso.current && permiso.current.vence * 1000 > Date.now() + 60000
+  const [claveGuardada, setClaveGuardada] = useState(leerClave)
+  const olvidarClave = () => { guardarClave(''); setClaveGuardada(''); permiso.current = null }
   const enviarReal = async (f, para, clave) => {
     if (!hayPermiso()) {
-      const a = await pedirDemo({ accion: 'abrir', clave })
-      if (!a.token) return a.mensaje
+      const usada = clave || claveGuardada
+      const a = await pedirDemo({ accion: 'abrir', clave: usada })
+      if (!a.token) {
+        if (!clave && claveGuardada && a.error === 'clave') { olvidarClave(); return 'La clave guardada ya no sirve. Escribila de nuevo.' }
+        return a.mensaje
+      }
       permiso.current = { token: a.token, vence: a.vence }
+      if (usada !== claveGuardada) { guardarClave(usada); setClaveGuardada(usada) }
     }
     const r = await pedirDemo({ accion: 'enviar', token: permiso.current.token, factura: f.id, para })
     if (r.error === 'permiso') permiso.current = null
@@ -361,7 +373,7 @@ function Tablero({ salir }) {
               : <button type="button" className="icono-acc frenar" title="Frenar reclamo en adelante" aria-label={`Frenar reclamo a ${f.cliente} en adelante`} onClick={() => frenar(f)} />)}
             </div>
             {abierta === f.id && (
-              <Detalle f={f} generarReclamo={generarReclamo} enviarReal={enviarReal} pideClave={!hayPermiso()} confirmar={confirmar} rechazar={rechazar} />
+              <Detalle f={f} generarReclamo={generarReclamo} enviarReal={enviarReal} pideClave={!hayPermiso() && !claveGuardada} confirmar={confirmar} rechazar={rechazar} />
             )}
           </li>
         ))}
@@ -370,6 +382,9 @@ function Tablero({ salir }) {
       <details className="ajustes">
         <summary>Ajustes</summary>
         <AjusteInicio />
+        {claveGuardada && (
+          <p className="ajuste">Este navegador recuerda la clave de envío. <button type="button" className="ver-hist" onClick={olvidarClave}>Olvidarla</button></p>
+        )}
       </details>
     </div>
   )
