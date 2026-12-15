@@ -7,6 +7,7 @@ export const DIAS_AVISO_BAJA = 5 // días hábiles para avisar que una factura s
 
 // Cuántos días después del vencimiento empezamos a reclamar (lo elige la empresa y lo puede cambiar en su tablero)
 export const DIAS_INICIO = 3
+export const opcionInicio = (n) => (Number(n) === 0 ? 'El mismo día' : n + (Number(n) === 1 ? ' día' : ' días') + ' después')
 export const OPCIONES_INICIO = [0, 1, 3, 5, 7, 10, 15]
 export const textoInicio = (n) => (Number(n) === 0 ? 'el mismo día del vencimiento' : n + (Number(n) === 1 ? ' día' : ' días') + ' después del vencimiento')
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { COMISION, DIAS_INICIO, OPCIONES_INICIO, PCT, fecha, pesos, textoInicio } from './data.js'
+import { COMISION, DIAS_INICIO, OPCIONES_INICIO, PCT, fecha, opcionInicio, pesos, textoInicio } from './data.js'
 import { EMPRESA_DEMO, ESTADOS, FACTURAS } from './panelDatos.js'
 
 // Panel del cliente en MODO DEMO.
@@ -236,11 +236,11 @@ function AjusteInicio() {
   return (
     <div className="ajuste" id="ajuste-inicio">
       <label htmlFor="p-inicio">
-        <b>Cuándo empezamos a reclamar</b>
+        <b>Cuándo empezamos a reclamar, desde el vencimiento</b>
         <span className="chico">Vale para cada factura, vencida o por vencer.</span>
       </label>
       <select id="p-inicio" value={dias} onChange={(e) => { setDias(Number(e.target.value)); setCambiado(true) }}>
-        {OPCIONES_INICIO.map((n) => <option key={n} value={n}>{textoInicio(n)}</option>)}
+        {OPCIONES_INICIO.map((n) => <option key={n} value={n}>{opcionInicio(n)}{n === DIAS_INICIO ? ' (recomendado)' : ''}</option>)}
       </select>
       {cambiado && <p className="chico ok-ajuste" role="status">Listo: empezamos a reclamar {textoInicio(dias)}. (Demo: no se guarda.)</p>}
     </div>

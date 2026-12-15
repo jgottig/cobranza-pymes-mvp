@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { COMISION, DIAS_AVISO_BAJA, DIAS_INICIO, OPCIONES_INICIO, PCT, VENTANA_DIAS, pesos, textoInicio } from './data.js'
+import { COMISION, DIAS_AVISO_BAJA, DIAS_INICIO, OPCIONES_INICIO, PCT, VENTANA_DIAS, opcionInicio, pesos, textoInicio } from './data.js'
 import { CargaFacturas } from './Carga.jsx'
 
 // Alta sin hablar con nadie: datos, condiciones y Excel.
@@ -95,9 +95,9 @@ function PasoDatos({ datos, setDatos, seguir }) {
       {campo('email', 'Tu email de trabajo y para notificaciones de pago', { type: 'email', autoComplete: 'email' })}
       <p className="chico">A este email te mandamos las notificaciones de pago (cuando un cliente avisa que pagó, para que lo confirmes, y nuestras facturas) y el resumen diario. También te copiamos en el primer y en el último email a cada cliente.</p>
       <label className="campo" htmlFor="a-inicio">
-        <span>¿Cuándo empezamos a reclamar cada factura?</span>
+        <span>¿Cuándo empezamos a reclamar cada factura, contando desde su vencimiento?</span>
         <select id="a-inicio" value={datos.diasInicio} onChange={(e) => setDatos((d) => ({ ...d, diasInicio: Number(e.target.value) }))}>
-          {OPCIONES_INICIO.map((n) => <option key={n} value={n}>{textoInicio(n)}{n === DIAS_INICIO ? ' (recomendado)' : ''}</option>)}
+          {OPCIONES_INICIO.map((n) => <option key={n} value={n}>{opcionInicio(n)}{n === DIAS_INICIO ? ' (recomendado)' : ''}</option>)}
         </select>
         <small>Te recomendamos {DIAS_INICIO} días: le da tiempo a tu cliente a acreditar una transferencia hecha el día del vencimiento. Lo podés cambiar después desde tu tablero.</small>
       </label>
