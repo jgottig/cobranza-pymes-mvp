@@ -47,11 +47,11 @@ export default function Terminos() {
       <>Si un Deudor discute una factura, pausamos el reclamo de esa factura y te lo informamos para que lo resuelvas vos.</>,
     ]],
     ['Nuestra comisión', [
-      <>Nos pagás el <b>{PCT} solo sobre lo que se recupere</b>: el {PCT} de cada importe que tu Deudor pague, total o parcialmente, dentro de los {VENTANA_DIAS} días corridos desde nuestro primer mensaje sobre esa factura. Si no se paga en ese plazo, no nos debés nada por ella.</>,
+      <>Nos pagás el <b>{PCT} + IVA solo sobre lo que se recupere</b>: el {PCT} de cada importe que tu Deudor pague, total o parcialmente, dentro de los {VENTANA_DIAS} días corridos desde nuestro primer mensaje sobre esa factura. Si no se paga en ese plazo, no nos debés nada por ella.</>,
       <>Cuenta como pago cualquier forma de cancelación de la factura dentro de ese plazo: transferencia, cheque, efectivo, compensación, pago en especie o un plan de pago acordado con el Deudor (en ese caso, por cada cuota que se pague dentro del plazo). Si aceptás una quita, la comisión se calcula sobre lo que efectivamente cobres.</>,
       <>Si después de nuestro primer mensaje sacás una factura de la gestión o revocás la autorización, y esa factura se paga dentro de los {VENTANA_DIAS} días desde ese primer mensaje, la comisión se aplica igual.</>,
       <>No hay abono mensual, costo de alta ni permanencia mínima.</>,
-      <>[Definir si el {PCT} incluye IVA o si el IVA se suma cuando corresponda.]</>,
+      <>La comisión no incluye IVA. Cuando corresponda según nuestra condición fiscal, el IVA se suma al {PCT} y se detalla en nuestra factura.</>,
     ]],
     ['Control mensual (auditoría)', [
       <>Una vez por mes nos mandás tu lista actualizada de facturas pendientes. La comparamos con la del mes anterior. Si una factura que estábamos reclamando ya no figura, dejamos de reclamarla y la consideramos pagada.</>,

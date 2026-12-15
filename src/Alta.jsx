@@ -122,12 +122,12 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
       <p className="borrador">Borrador – pendiente de revisión legal</p>
 
       <div className="caja-pago">
-        <b>Lo más importante: pagás el {pct} solo sobre lo que recuperamos.</b>
+        <b>Lo más importante: pagás el {pct} + IVA solo sobre lo que recuperamos.</b>
         <p>
           Por cada factura que tu cliente pague dentro de los {VENTANA_DIAS} días desde nuestro primer mensaje,
-          {' '}{empresa} nos paga el {pct} de esa factura. Si no se recupera, no pagás nada.
+          {' '}{empresa} nos paga el {pct} de esa factura, más IVA si corresponde. Si no se recupera, no pagás nada.
         </p>
-        <p className="ejemplo-pago">Ejemplo: tu cliente paga una factura de {ej} → nos pagás {ejFee}.</p>
+        <p className="ejemplo-pago">Ejemplo: tu cliente paga una factura de {ej} → nos pagás {ejFee} + IVA.</p>
         <p>
           <b>Cada mes comparamos tu lista de facturas con la anterior.</b> Si una factura que reclamábamos deja de figurar,
           dejamos de reclamarla y la consideramos pagada. Si salió de la lista por otro motivo (la anulaste o hiciste una
@@ -153,7 +153,7 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
         <h4>3. Nuestra comisión: la pagás vos</h4>
         <p>
           Nos pagás el {pct} de cada factura que se pague dentro de los {VENTANA_DIAS} días desde nuestro primer mensaje
-          sobre esa factura. Si no se paga en ese plazo, no nos debés nada por ella. No hay abono mensual ni costo de alta.
+          sobre esa factura. Si no se paga en ese plazo, no nos debés nada por ella. Al {pct} se le suma el IVA cuando corresponda. No hay abono mensual ni costo de alta.
         </p>
 
         <h4>4. La plata va directo a vos</h4>
@@ -206,8 +206,8 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
       <label className="acepto">
         <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
         <span>
-          Leí y acepto estas condiciones y los Términos y Condiciones completos. Entiendo que <b>{empresa} tiene que pagar el {pct} solo sobre lo que se recupere</b>:
-          cada factura que se pague dentro de los {VENTANA_DIAS} días desde el primer mensaje. Ejemplo: por una factura de {ej}, pagamos {ejFee}.
+          Leí y acepto estas condiciones y los Términos y Condiciones completos. Entiendo que <b>{empresa} tiene que pagar el {pct} + IVA solo sobre lo que se recupere</b>:
+          cada factura que se pague dentro de los {VENTANA_DIAS} días desde el primer mensaje. Ejemplo: por una factura de {ej}, pagamos {ejFee} + IVA.
           {' '}Entiendo que <b>las facturas que dejen de figurar en mi lista mensual se consideran pagadas</b>, salvo que avise
           dentro de los {DIAS_AVISO_BAJA} días hábiles que salieron por otro motivo.
           {' '}Y <b>autorizo al servicio a contactar a nuestros clientes en nombre de {empresa}</b>, desde los emails, WhatsApp y teléfonos del servicio.
@@ -244,14 +244,14 @@ function PasoFacturas({ datos, listo, terminar }) {
             <li><b>Todos los días</b> Te mandamos un resumen: quién abrió, quién respondió, quién pagó.</li>
             <li><b>Día 7</b> WhatsApp a quienes todavía no pagaron.</li>
             <li><b>Día 20</b> Llamada a quienes siguen sin pagar.</li>
-            <li><b>Cada mes</b> Comparamos tu lista de facturas y te facturamos el {pct} de lo cobrado.</li>
+            <li><b>Cada mes</b> Comparamos tu lista de facturas y te facturamos el {pct} de lo cobrado, más IVA.</li>
           </ul>
           {sinFecha > 0 && <p className="error">{sinFecha} {sinFecha === 1 ? 'factura no tiene' : 'facturas no tienen'} una fecha de vencimiento que entendamos (dd/mm/aaaa). Revisala{sinFecha === 1 ? '' : 's'} para que podamos reclamarla{sinFecha === 1 ? '' : 's'}.</p>}
           <div className="resumen resumen4">
             <div><b>{vencidas.length}</b><span>vencidas</span></div>
             <div><b>{porVencer.length}</b><span>por vencer</span></div>
             <div><b>{pesos(total)}</b><span>a cobrar ({validas.length} facturas, {clientes} {clientes === 1 ? 'cliente' : 'clientes'})</span></div>
-            <div><b>{pesos(total * COMISION)}</b><span>nos pagarías si se cobra todo ({pct})</span></div>
+            <div><b>{pesos(total * COMISION)}</b><span>nos pagarías si se cobra todo ({pct}, + IVA)</span></div>
           </div>
           {!listo ? (
             <div className="acciones">
