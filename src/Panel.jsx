@@ -4,18 +4,27 @@ import { EMPRESA_DEMO, ESTADOS, FACTURAS } from './panelDatos.js'
 import TableroReal, { IngresoReal } from './PanelReal.jsx'
 import { cuentasReales, haySesion, salir as cerrarSesion } from './supabase.js'
 import { linkAgenda } from './seo.js'
+import { emailReal, pedirDemo } from './demoEnvio.js'
 
 // Panel del cliente: CUENTA DE EJEMPLO (usuario "test").
-// No hay backend: el usuario y la contraseña solo abren esta vista con datos inventados.
-// La contraseña no está escrita en el código: se compara su huella SHA-256.
+// El usuario y la contraseña solo abren esta vista con datos inventados (se compara la huella SHA-256).
 // No se guarda nada (ni cookies ni almacenamiento del navegador) y al recargar se cierra.
-// Desde acá no sale ningún mensaje: "Generar reclamo" solo cambia lo que se ve.
+// "Generar reclamo" con el email de ejemplo solo cambia lo que se ve. Si quien da la demo escribe un email
+// real, se manda UN email de verdad desde gestion@, pero solo con la "clave de envío", que verifica el
+// servidor (demoEnvio.js y supabase/functions/demo-reclamo). Las respuestas a ese email aparecen acá.
 // Con cuentas reales prendidas (ver supabase.js) aparece además el ingreso con email y contraseña,
 // que abre el panel con datos de Supabase (PanelReal.jsx).
 
 const USUARIO_DEMO = EMPRESA_DEMO.usuario
 const HUELLA_DEMO = '786ffd852910dc25198b6a77d4580ab5b72690fb43506ac5edd945cfeebfd4c5'
 const PAUSA_HORAS = 72
+// Cómo leemos cada respuesta (mismas categorías que la base)
+const CLASES = {
+  pago_informado: 'dice que ya pagó', promesa_pago: 'promete una fecha de pago', pago_parcial: 'habla de un pago parcial',
+  pide_plan: 'pide pagar en cuotas', disputa: 'discute la factura', contacto_erroneo: 'dice que no es la persona indicada',
+  cambio_contacto: 'pasa otro contacto', pide_datos: 'pide datos para pagar', respuesta_automatica: 'respuesta automática',
+  pide_no_contacto: 'pide que no le escribamos', sin_intencion_clara: 'para revisar',
+}
 
 const dia = (d) => {
   const x = new Date()
@@ -98,10 +107,58 @@ function Tablero({ salir }) {
   const generarReclamo = (f) => {
     cambiar(f.id, { estado: 'reclamada', inicio: 0, ultima: 'Generaste el reclamo: el email 1 sale hoy.' },
       'Generaste el reclamo desde el panel', 'Email 1: aviso de factura pendiente · en cola')
-    setAviso(`Listo: el reclamo a ${f.cliente} empezó hoy con el email 1. En esta cuenta de ejemplo no se envía nada.`)
+    setAviso(`Listo: el reclamo a ${f.cliente} empezó hoy con el email 1. Con el email de ejemplo no se envía nada.`)
     timers.current.push(setTimeout(() => setFacturas((fs) => fs.map((x) => (x.id === f.id
       ? { ...x, ultima: x.estado === 'reclamada' ? 'Generaste el reclamo: el email 1 ya salió.' : x.ultima, historia: x.historia.map(([d, t]) => [d, t.replace(' · en cola', ' · enviado')]) } : x))), 1500))
   }
+
+  // Envío real: un email de verdad a la dirección que se escribió. Devuelve un mensaje de error o ''.
+  const permiso = useRef(null) // { token, vence } solo en memoria
+  const [envios, setEnvios] = useState({}) // id de factura -> { ref, para, vistas, hasta }
+  const hayPermiso = () => !!permiso.current && permiso.current.vence * 1000 > Date.now() + 60000
+  const enviarReal = async (f, para, clave) => {
+    if (!hayPermiso()) {
+      const a = await pedirDemo({ accion: 'abrir', clave })
+      if (!a.token) return a.mensaje
+      permiso.current = { token: a.token, vence: a.vence }
+    }
+    const r = await pedirDemo({ accion: 'enviar', token: permiso.current.token, factura: f.id, para })
+    if (r.error === 'permiso') permiso.current = null
+    if (!r.ok) return r.mensaje
+    cambiar(f.id, { estado: 'reclamada', inicio: 0, ultima: `El email 1 salió a ${r.para}. Si responde, lo vas a ver acá.` },
+      'Generaste el reclamo desde el panel', `Email 1: aviso de factura pendiente · enviado a ${r.para}`)
+    setEnvios((e) => ({ ...e, [f.id]: { ref: r.ref, para: r.para, vistas: 0, hasta: Date.now() + 30 * 60000 } }))
+    setAviso(`Listo: le mandamos el email 1 a ${r.para} de verdad, desde gestion@cobranzapyme.com.ar. Si responde, la respuesta aparece en esta factura.`)
+    return ''
+  }
+
+  // Mientras haya envíos reales recientes, cada 20 segundos mira si llegaron respuestas
+  useEffect(() => {
+    const activos = Object.entries(envios).filter(([, e]) => e.hasta > Date.now())
+    if (!activos.length || !permiso.current) return undefined
+    const t = setInterval(async () => {
+      if (typeof document !== 'undefined' && document.hidden) return
+      const r = await pedirDemo({ accion: 'estado', token: permiso.current?.token, refs: activos.map(([, e]) => e.ref) })
+      if (!r.envios) return
+      for (const env of r.envios) {
+        const par = activos.find(([, e]) => e.ref === env.ref)
+        if (!par) continue
+        const [id, e] = par
+        const nuevas = (env.respuestas || []).slice(e.vistas)
+        if (!nuevas.length) continue
+        setEnvios((x) => ({ ...x, [id]: { ...x[id], vistas: e.vistas + nuevas.length, hasta: Date.now() + 30 * 60000 } }))
+        const ult = nuevas[nuevas.length - 1]
+        const cita = `«${(ult.texto || '(sin texto)').slice(0, 160)}»`
+        const pago = ult.clasificacion === 'pago_informado'
+        const fac = facturas.find((x) => x.id === id)
+        cambiar(id, pago ? { estado: 'informado', pausaHoras: PAUSA_HORAS, comprobante: null, ultima: `Respondió ${cita}` } : { ultima: `Respondió ${cita}` },
+          ...nuevas.map((n) => `Respuesta de ${e.para}: «${(n.texto || '(sin texto)').slice(0, 160)}»${n.adjuntos ? ` · ${n.adjuntos} adjunto${n.adjuntos > 1 ? 's' : ''}` : ''} · ${CLASES[n.clasificacion] || 'para revisar'}`))
+        setAviso(`Llegó la respuesta de ${fac ? fac.cliente : 'tu cliente'}${pago ? ': dice que ya pagó. Reclamo en pausa hasta que confirmes.' : '.'}`)
+      }
+    }, 20000)
+    return () => clearInterval(t)
+  }, [envios, facturas])
+
   const confirmar = (f) => {
     if (f.comprobante && !f.comprobante.ok) {
       const saldo = f.monto - 400000
@@ -233,7 +290,7 @@ function Tablero({ salir }) {
               </span>
             </button>
             {abierta === f.id && (
-              <Detalle f={f} generarReclamo={generarReclamo} confirmar={confirmar} rechazar={rechazar} />
+              <Detalle f={f} generarReclamo={generarReclamo} enviarReal={enviarReal} pideClave={!hayPermiso()} confirmar={confirmar} rechazar={rechazar} />
             )}
           </li>
         ))}
@@ -254,19 +311,51 @@ function Estado({ f }) {
   return <span className={`estado ${e.clase}`}>{e.nombre}{extra}</span>
 }
 
-function Detalle({ f, generarReclamo, confirmar, rechazar }) {
+function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar }) {
   const [verHist, setVerHist] = useState(false)
+  const [email, setEmail] = useState(f.email || '')
+  const [clave, setClave] = useState('')
+  const [error, setError] = useState('')
+  const [enviando, setEnviando] = useState(false)
   const e = ESTADOS[f.estado]
   const mensajes = f.historia.length
+  const real = emailReal(email) && email.trim().toLowerCase() !== (f.email || '').toLowerCase()
+  const reclamar = async (ev) => {
+    ev.preventDefault()
+    if (!real) {
+      if (email.trim() && email.trim().toLowerCase() !== (f.email || '').toLowerCase()) { setError('Revisá el email: tiene que ser como nombre@empresa.com.ar.'); return }
+      generarReclamo(f); return
+    }
+    if (pideClave && !clave) { setError('Escribí la clave de envío para mandarlo de verdad.'); return }
+    setEnviando(true); setError('')
+    const err = await enviarReal(f, email.trim(), clave)
+    setEnviando(false)
+    if (err) setError(err)
+  }
   return (
     <div className="ff-det">
       <p><b>{e.que}</b> {f.ultima}{f.estado === 'promesa' ? ` Si no paga el ${fecha(dia(f.promesa))}, el reclamo sigue solo.` : ''}</p>
 
       {f.estado === 'pendiente' && (
-        <div className="det-acc">
+        <form className="det-acc envio" onSubmit={reclamar} noValidate>
           <p className="chico">Si no querés esperar, generá el reclamo ahora y el primer email sale hoy.</p>
-          <button type="button" className="boton lima" onClick={() => generarReclamo(f)}>Generar reclamo</button>
-        </div>
+          <label className="campo" htmlFor={`em-${f.id}`}>
+            Email del cliente
+            <input id={`em-${f.id}`} type="email" inputMode="email" autoComplete="off" autoCapitalize="none" spellCheck="false"
+              value={email} onChange={(x) => { setEmail(x.target.value); setError('') }} />
+          </label>
+          {real && pideClave && (
+            <label className="campo" htmlFor={`cl-${f.id}`}>
+              Clave de envío
+              <input id={`cl-${f.id}`} type="password" autoComplete="off" value={clave} onChange={(x) => { setClave(x.target.value); setError('') }} />
+            </label>
+          )}
+          <p className="chico">{real
+            ? `Sale un email de verdad a ${email.trim()}, con esta factura de ejemplo. Si responde, la respuesta aparece acá.`
+            : 'Con el email de ejemplo no sale nada. Escribí un email real para mandarlo de verdad.'}</p>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button type="submit" className="boton lima" disabled={enviando}>{enviando ? 'Enviando…' : 'Generar reclamo'}</button>
+        </form>
       )}
 
       {f.estado === 'informado' && (

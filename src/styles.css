@@ -575,3 +575,9 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .ajustes summary{cursor:pointer;font:700 16px var(--disp);padding:8px 0}
 .ajustes .ajuste{margin:10px 0 0}
 @media(max-width:700px){.p-cifras{grid-template-columns:minmax(0,1fr);gap:10px}.cifra{padding:14px 16px}}
+.det-acc.envio{display:grid;gap:10px;max-width:460px}
+.det-acc.envio .campo{display:grid;gap:6px;font-weight:600}
+.det-acc.envio input{min-height:46px;padding:0 12px;font:500 16px var(--txt);width:100%;box-sizing:border-box}
+.det-acc.envio .chico,.det-acc.envio .error{margin:0}
+.det-acc.envio .boton{justify-self:start}
+.det-acc.envio .boton[disabled]{opacity:.6;cursor:wait}

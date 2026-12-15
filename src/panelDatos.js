@@ -90,12 +90,14 @@ export const FACTURAS = [
   },
   {
     id: 'f9', cliente: 'Cerámicas Pujato SRL', factura: 'A-0003-00002139', monto: 389000, venc: -2, inicio: null, empieza: 1,
+    email: 'pagos@ceramicaspujato.ejemplo',
     estado: 'pendiente',
     ultima: 'Empieza mañana con el email 1.',
     historia: [],
   },
   {
     id: 'f12', cliente: 'Aberturas Roldán SRL', factura: 'B-0004-00000744', monto: 540000, venc: -1, inicio: null, empieza: 2,
+    email: 'administracion@aberturasroldan.ejemplo',
     estado: 'pendiente',
     ultima: 'Empieza en 2 días con el email 1.',
     historia: [],
