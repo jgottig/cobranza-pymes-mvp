@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { COMISION, HISTORIA, pesos, rellenar } from './data.js'
 import { CargaFacturas } from './Carga.jsx'
 import Alta from './Alta.jsx'
+import Panel from './Panel.jsx'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -9,18 +10,19 @@ const BASE = import.meta.env.BASE_URL
 // Mientras esté vacío, el botón muestra un aviso y no lleva a ningún lado.
 const AGENDA_URL = ''
 
-const enAlta = () => typeof window !== 'undefined' && window.location.hash === '#empezar'
+const VISTAS = { '#empezar': 'alta', '#panel': 'panel' }
+const vistaActual = () => (typeof window !== 'undefined' && VISTAS[window.location.hash]) || 'inicio'
 
 export default function App() {
-  const [alta, setAlta] = useState(enAlta())
+  const [vista, setVista] = useState(vistaActual())
   useEffect(() => {
     const cambio = () => {
-      const ahora = enAlta()
-      setAlta((antes) => {
-        if (antes && !ahora) {
-          // Al volver a la portada, ir a la sección pedida (por ejemplo #agenda)
+      const ahora = vistaActual()
+      setVista((antes) => {
+        if (antes !== ahora) {
+          // Al cambiar de vista, ir a la sección pedida (por ejemplo #agenda) o arriba de todo
           const id = window.location.hash.slice(1)
-          setTimeout(() => (id ? document.getElementById(id)?.scrollIntoView() : window.scrollTo(0, 0)), 30)
+          setTimeout(() => (ahora === 'inicio' && id ? document.getElementById(id)?.scrollIntoView() : window.scrollTo(0, 0)), 30)
         }
         return ahora
       })
@@ -29,11 +31,11 @@ export default function App() {
     return () => window.removeEventListener('hashchange', cambio)
   }, [])
 
-  if (alta) {
+  if (vista !== 'inicio') {
     return (
       <>
-        <Cabecera alta />
-        <main><Alta /></main>
+        <Cabecera volver />
+        <main>{vista === 'alta' ? <Alta /> : <Panel />}</main>
         <Pie />
       </>
     )
@@ -63,24 +65,25 @@ function Pie() {
     <footer className="pie">
       <div className="ancho">
         <b className="logo">cobranza<span>pyme</span></b>
-        <p>Sitio de demostración. Empresas, montos y contactos ficticios: no se envía ningún mensaje real.</p>
+        <p>Sitio de demostración. Empresas, montos y contactos ficticios: no se envía ningún mensaje real. <a href="#panel">Ver un panel de ejemplo</a>.</p>
       </div>
     </footer>
   )
 }
 
-function Cabecera({ alta }) {
+function Cabecera({ volver }) {
   return (
     <header className="cab">
       <div className="ancho cab-in">
         <a className="logo" href="#top">cobranza<span>pyme</span></a>
-        {alta ? (
+        {volver ? (
           <nav className="menu"><a className="cta-mini" href="#top">Volver al inicio</a></nav>
         ) : (
         <nav className="menu">
           <a href="#comparacion">Comparación</a>
           <a href="#demo">Demo</a>
           <a href="#agenda">Agendá 15 min</a>
+          <a className="ingresar" href="#panel">Ingresar</a>
           <a className="cta-mini" href="#empezar">Empezá ahora</a>
         </nav>
         )}

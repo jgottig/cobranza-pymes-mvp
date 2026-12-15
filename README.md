@@ -12,6 +12,7 @@ Una sola página corta:
 - Comparación con vender la factura a un banco o financiera (la tasa es una estimación editable).
 - Demo: las columnas que necesita el Excel (cliente, email, teléfono, monto, factura y vencimiento), archivos de ejemplo, carga del Excel o CSV, detección de columnas y la secuencia del día 1 al día 20, hasta el pago.
 - Empezá ahora (`#empezar`, en `src/Alta.jsx`): alta en modo demo con datos de la empresa, condiciones (borrador pendiente de revisión legal) y carga del Excel. No hay backend: no se crea ninguna cuenta y no se guarda ni se envía nada.
+- Panel de clientes (`#panel`, en `src/Panel.jsx` y `src/panelDatos.js`): botón "Entrar como test-admin (demo)" para mostrar en reuniones. No hay contraseña ni usuarios reales; todos los datos son inventados. Muestra el estado de cada factura, el flujo "ya pagué" (pausa de hasta 72 h y confirmación con un toque) y ejemplos de revisión automática de comprobantes.
 - Agendá una demo de 15 minutos: el link de reservas va en `AGENDA_URL`, en `src/App.jsx` (pendiente).
 
 ## Tecnología
