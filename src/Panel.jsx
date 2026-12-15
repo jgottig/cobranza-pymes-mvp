@@ -3,7 +3,7 @@ import { COMISION, PCT, fecha, pesos } from './data.js'
 import { EMPRESA_DEMO, ESTADOS, FACTURAS } from './panelDatos.js'
 
 // Panel del cliente en MODO DEMO.
-// No hay backend ni usuarios reales: "Entrar como test-admin" solo cambia lo que se ve en esta página.
+// No hay backend ni usuarios reales: "Entrar al tablero" solo cambia lo que se ve en esta página.
 // No hay contraseña, no se guarda nada y al recargar vuelve al inicio.
 
 const PAUSA_HORAS = 72
@@ -40,7 +40,7 @@ function Ingreso({ entrar }) {
       <h1 className="titulo">Mirá cómo se ve tu cuenta por dentro</h1>
       <p className="sub">Cada factura con su estado, los pagos que tenés que confirmar y qué le dijimos a cada cliente.</p>
       <AvisoMuestra />
-      <button type="button" className="boton lima" onClick={entrar}>Entrar como test-admin (demo)</button>
+      <button type="button" className="boton lima" onClick={entrar}>Entrar al tablero</button>
       <p className="chico">Es una cuenta de ejemplo para mostrar el panel: no pide contraseña y no se guarda nada.</p>
     </div>
   )
