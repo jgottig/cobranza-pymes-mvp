@@ -345,6 +345,7 @@ function Tablero({ salir }) {
       <ul className="facturas">
         {lista.map((f) => (
           <li key={f.id} className={`fila-fac${abierta === f.id ? ' abierta' : ''}`}>
+            <div className="ff-fila">
             <button type="button" className="ff-cab" aria-expanded={abierta === f.id} onClick={() => abrir(f.id)}>
               <span className="ff-quien">
                 <b>{f.cliente}</b>
@@ -355,8 +356,12 @@ function Tablero({ salir }) {
                 <Estado f={f} />
               </span>
             </button>
+            {abierta === f.id && f.estado !== 'pagada' && (f.estado === 'frenada'
+              ? <button type="button" className="icono-acc retomar" title="Retomar reclamo" aria-label={`Retomar reclamo a ${f.cliente}`} onClick={() => retomar(f)} />
+              : <button type="button" className="icono-acc frenar" title="Frenar reclamo en adelante" aria-label={`Frenar reclamo a ${f.cliente} en adelante`} onClick={() => frenar(f)} />)}
+            </div>
             {abierta === f.id && (
-              <Detalle f={f} generarReclamo={generarReclamo} enviarReal={enviarReal} pideClave={!hayPermiso()} confirmar={confirmar} rechazar={rechazar} frenar={frenar} retomar={retomar} />
+              <Detalle f={f} generarReclamo={generarReclamo} enviarReal={enviarReal} pideClave={!hayPermiso()} confirmar={confirmar} rechazar={rechazar} />
             )}
           </li>
         ))}
@@ -377,7 +382,7 @@ function Estado({ f }) {
   return <span className={`estado ${e.clase}`}>{e.nombre}{extra}</span>
 }
 
-function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar, frenar, retomar }) {
+function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar }) {
   const [verHist, setVerHist] = useState(false)
   const [email, setEmail] = useState(f.email || '')
   const [clave, setClave] = useState('')
@@ -404,7 +409,6 @@ function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar
 
       {f.estado === 'pendiente' && (
         <form className="det-acc envio" onSubmit={reclamar} noValidate>
-          <p className="chico">Si no querés esperar, generá el reclamo ahora y el primer email sale hoy.</p>
           <label className="campo" htmlFor={`em-${f.id}`}>
             Email del cliente
             <input id={`em-${f.id}`} type="email" inputMode="email" autoComplete="off" autoCapitalize="none" spellCheck="false"
@@ -416,11 +420,9 @@ function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar
               <input id={`cl-${f.id}`} type="password" autoComplete="off" value={clave} onChange={(x) => { setClave(x.target.value); setError('') }} />
             </label>
           )}
-          <p className="chico">{real
-            ? `Sale un email de verdad a ${email.trim()}, con esta factura de ejemplo. Si responde, la respuesta aparece acá.`
-            : 'Con el email de ejemplo no sale nada. Escribí un email real para mandarlo de verdad.'}</p>
           {error && <p className="error" role="alert">{error}</p>}
-          <button type="submit" className="boton lima" disabled={enviando}>{enviando ? 'Enviando…' : 'Generar reclamo'}</button>
+          <button type="submit" className="boton lima" disabled={enviando}
+            title={real ? `Sale un email de verdad a ${email.trim()}` : 'Con el email de ejemplo no sale nada'}>{enviando ? 'Enviando…' : 'Generar reclamo'}</button>
         </form>
       )}
 
@@ -434,17 +436,6 @@ function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar
             </button>
             <button type="button" className="boton linea-n" onClick={() => rechazar(f)}>No lo veo en mi cuenta</button>
           </div>
-        </div>
-      )}
-
-      {f.estado === 'frenada' ? (
-        <div className="det-acc">
-          <button type="button" className="boton linea-n" onClick={() => retomar(f)}>Retomar reclamo</button>
-        </div>
-      ) : f.estado !== 'pagada' && (
-        <div className="det-frenar">
-          <button type="button" className="frenar" onClick={() => frenar(f)}>Frenar reclamo en adelante</button>
-          <span className="chico">Por ejemplo, si estás en una discusión con este cliente. Lo podés retomar cuando quieras.</span>
         </div>
       )}
 
