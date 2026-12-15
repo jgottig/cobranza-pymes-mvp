@@ -6,6 +6,10 @@ export const SITE_URL = 'https://cobranzapyme.com.ar/'
 
 // Link de la página de reservas para la reunión de 15 minutos (por ejemplo, Google Calendar).
 // Mientras esté vacío, todos los botones de "Agendá 15 minutos" llevan a la sección #agenda de la portada.
+// Microsoft Clarity (medición del sitio). El ID es público: va en el HTML de cada página.
+export const CLARITY_ID = 'ztkt1tqhiq'
+export const DOMINIO = 'cobranzapyme.com.ar'
+
 export const AGENDA_URL = 'https://calendar.app.google/yftGpeVTiAQd21SNA'
 export const linkAgenda = AGENDA_URL
   ? { href: AGENDA_URL, target: '_blank', rel: 'noopener noreferrer' }

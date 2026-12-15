@@ -1,6 +1,6 @@
 // Arma el <head> de SEO/GEO y los archivos para buscadores (robots, sitemap, llms.txt).
 // Lo usan vite.config.js (página de inicio) y scripts/prerender.mjs (página de términos).
-import { SITE_URL, NOMBRE, TITULO, DESCRIPCION, TITULO_TYC, DESCRIPCION_TYC, FAQ, AGENDA_URL } from '../src/seo.js'
+import { CLARITY_ID, DOMINIO, SITE_URL, NOMBRE, TITULO, DESCRIPCION, TITULO_TYC, DESCRIPCION_TYC, FAQ, AGENDA_URL } from '../src/seo.js'
 
 export const SITE = (process.env.SITE_URL || SITE_URL).replace(/\/?$/, '/')
 const URL_TYC = SITE + 'terminos/'
@@ -80,8 +80,36 @@ export function cabeza(pagina = 'inicio') {
     <meta name="twitter:description" content="${esc(desc)}" />
     <meta name="twitter:image" content="${IMAGEN}" />
     <meta name="twitter:image:alt" content="${esc(ALT_IMAGEN)}" />
-    <script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': grafo(pagina) })}</script>
+    <script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': grafo(pagina) })}</script>${clarity()}
     <!--seo:fin-->`
+}
+
+// Microsoft Clarity: solo en el dominio real (no en vistas previas ni pruebas).
+// Con un link como https://cobranzapyme.com.ar/?empresa=ferreteria-lopez, la visita queda etiquetada
+// con "empresa" en Clarity (también si después pasa a los términos en la misma pestaña).
+function clarity() {
+  if (!CLARITY_ID) return ''
+  const dominio = DOMINIO.replace(/\./g, '\\.')
+  return `
+    <script>
+      (function () {
+        if (!/(^|\\.)${dominio}$/.test(location.hostname)) return;
+        (function (c, l, a, r, i, t, y) {
+          c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+          t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+          y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "${CLARITY_ID}");
+        try {
+          var e = new URLSearchParams(location.search).get("empresa");
+          if (e) {
+            e = e.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+            if (e) sessionStorage.setItem("cp_empresa", e);
+          }
+          var g = sessionStorage.getItem("cp_empresa");
+          if (g) window.clarity("set", "empresa", g);
+        } catch (_) {}
+      })();
+    </script>`
 }
 
 const hoy = () => new Date().toISOString().slice(0, 10)

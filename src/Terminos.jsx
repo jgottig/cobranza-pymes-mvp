@@ -111,6 +111,12 @@ export default function Terminos() {
     ['Cesión', [
       <>No podés ceder este contrato sin nuestro acuerdo por escrito. Vos ya aceptás que podamos cederlo a una sociedad que continúe el Servicio, avisándote por email; en ese caso podés darte de baja sin costo.</>,
     ]],
+    ['Medición del sitio web', [
+      <>Para mejorar el sitio usamos Microsoft Clarity, un servicio de Microsoft que registra cómo se usa cobranzapyme.com.ar: páginas visitadas, clics, desplazamiento, tipo de dispositivo y navegador, ubicación aproximada y grabaciones de la sesión. Para eso usa cookies.</>,
+      <>No grabamos lo que escribís en formularios ni los datos de tu cuenta, de tus facturas o de tus clientes: esas partes del sitio se ocultan antes de enviarse a Clarity. Lo que leés en el simulador con tu Excel tampoco se graba.</>,
+      <>Si llegás desde un link que te mandamos con el nombre de tu empresa (por ejemplo, terminado en ?empresa=…), la visita queda asociada a ese nombre para saber que recibiste nuestro mensaje y qué partes del sitio te interesaron.</>,
+      <>Microsoft trata estos datos según su propia política de privacidad y puede guardarlos fuera de la Argentina. Podés evitar la medición bloqueando las cookies del sitio en tu navegador. Para pedir información sobre los datos de tu visita o su supresión, escribinos a <b>[email de contacto a completar]</b>.</>,
+    ]],
     ['Ley y jurisdicción', [
       <>Estos Términos se rigen por las leyes de la República Argentina. Ante cualquier diferencia, primero intentamos resolverla de buena fe por email durante 15 días. Si no se resuelve, las partes se someten a los tribunales ordinarios de <b>[ciudad a definir]</b>.</>,
       <>Si alguna cláusula se declara inválida, el resto sigue vigente.</>,

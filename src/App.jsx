@@ -39,7 +39,8 @@ export default function App({ pagina }) {
     return (
       <>
         <Cabecera volver inicio={inicio} />
-        <main>{vista === 'alta' ? <Alta /> : vista === 'terminos' ? <Terminos /> : <Panel />}</main>
+        {/* El alta y el tablero muestran datos de la empresa y de sus clientes: Clarity no los graba. */}
+        <main data-clarity-mask={vista === 'terminos' ? undefined : 'true'}>{vista === 'alta' ? <Alta /> : vista === 'terminos' ? <Terminos /> : <Panel />}</main>
         <Pie raiz={pagina ? '../' : ''} />
       </>
     )
@@ -71,7 +72,7 @@ function Pie({ raiz = '' }) {
     <footer className="pie">
       <div className="ancho">
         <b className="logo">cobranza<span>pyme</span></b>
-        <p>Los ejemplos del sitio usan empresas, montos y contactos ficticios. <a href={raiz + '#panel'}>Ver un panel de ejemplo</a> · <a href={raiz ? raiz + 'terminos/' : '#terminos'}>Términos y condiciones</a>.</p>
+        <p>Los ejemplos del sitio usan empresas, montos y contactos ficticios. Medimos el uso del sitio con Microsoft Clarity, sin grabar los datos de tus facturas ni de tu cuenta (más detalle en los términos). <a href={raiz + '#panel'}>Ver un panel de ejemplo</a> · <a href={raiz ? raiz + 'terminos/' : '#terminos'}>Términos y condiciones</a>.</p>
       </div>
     </footer>
   )
@@ -341,6 +342,8 @@ function Simulador() {
       <div className="ancho">
         <h2 className="titulo">Simulá con tu Excel</h2>
         <p className="sub">Se lee solo en tu navegador: no se guarda ni se envía a ningún lado.</p>
+        {/* Lo que sale del Excel no se graba en Clarity */}
+        <div data-clarity-mask="true">
         <CargaFacturas despues={({ validas, vuelta: carga, paso }) => (
           <div className="paso-demo">
             <h3><span className="paso-n">{paso}</span> Así gestionamos el cobro de una factura</h3>
@@ -360,6 +363,7 @@ function Simulador() {
             <Simulacion key={carga + '-' + vuelta} f={validas[Math.min(elegida, validas.length - 1)]} empresa={empresa} />
           </div>
         )} />
+        </div>
       </div>
     </section>
   )
