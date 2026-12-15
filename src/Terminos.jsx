@@ -11,7 +11,7 @@ const DIAS_CAMBIOS = 30
 export default function Terminos() {
   const secciones = [
     ['Quiénes somos y a quién va dirigido', [
-      <>Estos Términos y Condiciones (los “Términos”) regulan el servicio de seguimiento de cobranzas que presta <b>[Razón social del prestador]</b>, CUIT <b>[a completar]</b>, con domicilio en <b>[a completar]</b> (“nosotros” o el “Prestador”), a través de cobranzapyme (el “Servicio”).</>,
+      <>Estos Términos y Condiciones (los “Términos”) regulan el servicio de seguimiento de cobranzas que presta <b>[Razón social del prestador]</b>, CUIT <b>[a completar]</b>, inscripto en el Monotributo, con domicilio en <b>[a completar]</b> (“nosotros” o el “Prestador”), a través de cobranzapyme (el “Servicio”).</>,
       <>El Servicio es para empresas, comercios y profesionales que lo usan en su actividad económica (“vos” o el “Cliente”). No está pensado para consumidores finales. Al crear tu cuenta confirmás que lo contratás para tu actividad y que la persona que lo acepta tiene facultades para obligar a tu empresa.</>,
       <>Llamamos “Deudor” a cada cliente tuyo que tiene facturas que nos pasás para hacer el seguimiento.</>,
     ]],
@@ -47,11 +47,11 @@ export default function Terminos() {
       <>Si un Deudor discute una factura, pausamos el reclamo de esa factura y te lo informamos para que lo resuelvas vos.</>,
     ]],
     ['Nuestra comisión', [
-      <>Nos pagás el <b>{PCT} + IVA solo sobre lo que se recupere</b>: el {PCT} de cada importe que tu Deudor pague, total o parcialmente, dentro de los {VENTANA_DIAS} días corridos desde nuestro primer mensaje sobre esa factura. Si no se paga en ese plazo, no nos debés nada por ella.</>,
+      <>Nos pagás el <b>{PCT} (+ IVA si corresponde) solo sobre lo que se recupere</b>: el {PCT} de cada importe que tu Deudor pague, total o parcialmente, dentro de los {VENTANA_DIAS} días corridos desde nuestro primer mensaje sobre esa factura. Si no se paga en ese plazo, no nos debés nada por ella.</>,
       <>Cuenta como pago cualquier forma de cancelación de la factura dentro de ese plazo: transferencia, cheque, efectivo, compensación, pago en especie o un plan de pago acordado con el Deudor (en ese caso, por cada cuota que se pague dentro del plazo). Si aceptás una quita, la comisión se calcula sobre lo que efectivamente cobres.</>,
       <>Si después de nuestro primer mensaje sacás una factura de la gestión o revocás la autorización, y esa factura se paga dentro de los {VENTANA_DIAS} días desde ese primer mensaje, la comisión se aplica igual.</>,
       <>No hay abono mensual, costo de alta ni permanencia mínima.</>,
-      <>La comisión no incluye IVA. Cuando corresponda según nuestra condición fiscal, el IVA se suma al {PCT} y se detalla en nuestra factura.</>,
+      <>Hoy estamos inscriptos en el Monotributo: te emitimos factura C y no sumamos IVA a la comisión. Si pasamos a ser responsables inscriptos en IVA, desde ese momento el IVA se suma al {PCT} y se detalla en nuestra factura. Te avisamos ese cambio por email con al menos 30 días de anticipación.</>,
     ]],
     ['Control mensual (auditoría)', [
       <>Una vez por mes nos mandás tu lista actualizada de facturas pendientes. La comparamos con la del mes anterior. Si una factura que estábamos reclamando ya no figura, dejamos de reclamarla y la consideramos pagada.</>,
