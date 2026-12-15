@@ -4,6 +4,7 @@ import { CargaFacturas } from './Carga.jsx'
 import Alta from './Alta.jsx'
 import Panel from './Panel.jsx'
 import Terminos from './Terminos.jsx'
+import { FAQ, TITULOS } from './seo.js'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -12,13 +13,15 @@ const BASE = import.meta.env.BASE_URL
 const AGENDA_URL = ''
 
 const VISTAS = { '#empezar': 'alta', '#panel': 'panel', '#terminos': 'terminos' }
-const vistaActual = () => (typeof window !== 'undefined' && VISTAS[window.location.hash]) || 'inicio'
+// pagina: 'terminos' cuando se abre la URL propia de los Términos (/terminos/)
+const vistaActual = (pagina) => (typeof window !== 'undefined' && VISTAS[window.location.hash]) || pagina || 'inicio'
 
-export default function App() {
-  const [vista, setVista] = useState(vistaActual())
+export default function App({ pagina }) {
+  const [vista, setVista] = useState(vistaActual(pagina))
+  useEffect(() => { document.title = TITULOS[vista] || TITULOS.inicio }, [vista])
   useEffect(() => {
     const cambio = () => {
-      const ahora = vistaActual()
+      const ahora = vistaActual(pagina)
       setVista((antes) => {
         if (antes !== ahora) {
           // Al cambiar de vista, ir a la sección pedida (por ejemplo #agenda) o arriba de todo
@@ -30,12 +33,15 @@ export default function App() {
     }
     window.addEventListener('hashchange', cambio)
     return () => window.removeEventListener('hashchange', cambio)
-  }, [])
+  }, [pagina])
+
+  // Desde /terminos/ el inicio está una carpeta más arriba
+  const inicio = pagina ? '../' : '#top'
 
   if (vista !== 'inicio') {
     return (
       <>
-        <Cabecera volver />
+        <Cabecera volver inicio={inicio} />
         <main>{vista === 'alta' ? <Alta /> : vista === 'terminos' ? <Terminos /> : <Panel />}</main>
         <Pie />
       </>
@@ -52,6 +58,7 @@ export default function App() {
         <Comparacion />
         <Demo />
         <Tablero />
+        <Preguntas />
         <Agenda />
       </main>
       <Pie />
@@ -74,13 +81,13 @@ function Pie() {
   )
 }
 
-function Cabecera({ volver }) {
+function Cabecera({ volver, inicio = '#top' }) {
   return (
     <header className="cab">
       <div className="ancho cab-in">
-        <a className="logo" href="#top">cobranza<span>pyme</span></a>
+        <a className="logo" href={inicio}>cobranza<span>pyme</span></a>
         {volver ? (
-          <nav className="menu"><a className="cta-mini" href="#top">Volver al inicio</a></nav>
+          <nav className="menu"><a className="cta-mini" href={inicio}>Volver al inicio</a></nav>
         ) : (
         <nav className="menu">
           <a href="#comparacion">Cuánto pagás</a>
@@ -103,7 +110,7 @@ function Hero() {
       <div className="ancho hero-in">
         <div>
           <p className="kicker antes">Antes de la mora y de la vía legal</p>
-          <h1>Gestionamos el cobro de tus facturas vencidas. <em>Pagás {PCT} + IVA solo si cobrás.</em></h1>
+          <h1>Gestionamos el cobro de tus facturas vencidas. <em>Pagás {PCT} solo si cobrás.</em></h1>
           <p className="lead">
             Subís tu Excel y hacemos el seguimiento en tu nombre: emails, WhatsApp y una llamada. Tu cliente te paga directo a vos: la plata nunca pasa por nosotros.
           </p>
@@ -116,7 +123,7 @@ function Hero() {
         <FacturaHero />
       </div>
       <div className="ancho cifras">
-        <div><b>{PCT} + IVA</b><span>solo sobre lo que se cobra</span></div>
+        <div><b>{PCT}</b><span>solo sobre lo que se cobra</span></div>
         <div><b>$0</b><span>de abono mensual</span></div>
         <div><b>Directo</b><span>a tu cuenta: la plata nunca pasa por nosotros</span></div>
       </div>
@@ -282,7 +289,7 @@ function Comparacion() {
     <section className="sec" id="comparacion">
       <div className="ancho">
         <h2 className="titulo">¿Cuánto pagarías?</h2>
-        <p className="sub">Pagás {PCT} + IVA solo de lo que tu cliente te pague en los 60 días desde el primer mensaje. Si no recuperamos nada, no pagás nada.</p>
+        <p className="sub">Pagás {PCT} solo de lo que tu cliente te pague en los 60 días desde el primer mensaje. Si no recuperamos nada, no pagás nada.</p>
         <div className="comp">
           <div className="calc-in claro">
             <Campo id="f-v" label="Tengo vencido" valor={vencido} set={setVencido} sufijo="$" paso={100000} />
@@ -298,9 +305,9 @@ function Comparacion() {
             <div className="pago-calc">
               <span>Tu pago sería solo</span>
               <b className="mono">{pesos(pago)}</b>
-              <small>{PCT} de lo recuperado, + IVA si corresponde</small>
+              <small>{PCT} de lo recuperado. Hoy sin IVA adicional.</small>
             </div>
-            <p className="veredicto">Te quedan <b>{pesos(queda)}</b>. Tu cliente te paga directo a vos y después te facturamos el {PCT} + IVA.</p>
+            <p className="veredicto">Te quedan <b>{pesos(queda)}</b>. Tu cliente te paga directo a vos y después te facturamos el {PCT}.</p>
           </div>
         </div>
       </div>
@@ -410,7 +417,7 @@ function Simulacion({ f, empresa }) {
                   <p>{rellenar(p.texto, vars)}</p>
                   <div className="resumen">
                     <div><b>{pesos(f.monto)}</b><span>cobraste</span></div>
-                    <div><b>{pesos(f.monto * COMISION)}</b><span>nuestra comisión ({PCT}, + IVA)</span></div>
+                    <div><b>{pesos(f.monto * COMISION)}</b><span>nuestra comisión ({PCT})</span></div>
                     <div><b>{pesos(f.monto * (1 - COMISION))}</b><span>te queda</span></div>
                   </div>
                 </div>
@@ -429,6 +436,26 @@ function Simulacion({ f, empresa }) {
         </div>
       )}
     </div>
+  )
+}
+
+/* ---------------- Preguntas frecuentes ---------------- */
+
+function Preguntas() {
+  return (
+    <section className="sec" id="preguntas">
+      <div className="ancho angosto">
+        <h2 className="titulo">Preguntas frecuentes</h2>
+        <div className="faq">
+          {FAQ.map(([p, r]) => (
+            <details key={p}>
+              <summary>{p}</summary>
+              <p>{r}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }
 

@@ -36,3 +36,11 @@ Cada push a `main` publica el sitio en GitHub Pages con `.github/workflows/pages
 - Comisión: 2,5% de lo recuperado.
 - Recuperada: pagada dentro de los 60 días desde el primer mensaje, verificado comparando la lista de facturas cada mes.
 - La plata nunca pasa por el servicio: el cliente le paga directo a la pyme.
+
+## SEO y GEO
+
+- El dominio está en `src/seo.js` (`SITE_URL`, con barra final). Para pasar a otro dominio, cambialo ahí o compilá con `SITE_URL=https://nuevo-dominio/ npm run build`.
+- `npm run build` arma el `<head>` (título, descripción, canonical, Open Graph, Twitter, datos estructurados schema.org: Organization, Service, FAQPage) y genera `robots.txt`, `sitemap.xml`, `llms.txt` y `site.webmanifest`.
+- Después del build, `scripts/prerender.mjs` deja el contenido ya escrito en `index.html` y crea `terminos/index.html`, para que buscadores y asistentes de IA lo lean sin ejecutar JavaScript.
+- Las preguntas frecuentes están en `src/seo.js` y se usan en la página, en los datos estructurados y en `llms.txt`.
+- En GitHub Pages el sitio vive en una subcarpeta, así que `robots.txt` recién cuenta cuando esté en un dominio propio. El sitemap se puede cargar igual en Google Search Console.

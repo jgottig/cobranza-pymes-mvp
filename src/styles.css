@@ -516,3 +516,12 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .terminos .condiciones p+p{margin-top:8px}
 .fin-tyc{margin-top:32px}
 @media(max-width:620px){.terminos .indice ol{columns:1}}
+
+/* Preguntas frecuentes */
+.faq{display:grid;gap:10px;margin-top:28px}
+.faq details{border:1px solid var(--borde);border-radius:12px;background:var(--papel)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 20px;font-weight:700;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;font-size:24px;line-height:1;color:var(--azul)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0;padding:0 20px 18px;color:var(--sub)}

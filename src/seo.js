@@ -1,0 +1,42 @@
+// Datos para buscadores (SEO) y asistentes de IA (GEO).
+// Para pasar a otro dominio, cambiá SITE_URL acá (con la barra final) o compilá con la variable SITE_URL.
+// Sin import.meta ni dependencias: lo usan también vite.config.js y scripts/prerender.mjs (Node).
+
+export const SITE_URL = 'https://jgottig.github.io/cobranza-pymes-mvp/'
+export const NOMBRE = 'cobranzapyme'
+
+export const TITULO = 'Cobranza de facturas vencidas para pymes | cobranzapyme'
+export const DESCRIPCION =
+  'Reclamamos tus facturas vencidas por email, WhatsApp y llamada, en nombre de tu empresa y con tono cordial. Pagás solo el 2,5% de lo que se cobra, sin abono.'
+
+export const TITULO_TYC = 'Términos y Condiciones | cobranzapyme'
+export const DESCRIPCION_TYC =
+  'Condiciones del servicio de cobranzapyme: qué hacemos, la comisión del 2,5% sobre lo recuperado, control mensual, datos y baja.'
+
+// Títulos de pestaña de las otras vistas
+export const TITULOS = {
+  inicio: TITULO,
+  terminos: TITULO_TYC,
+  alta: 'Creá tu cuenta | cobranzapyme',
+  panel: 'Tablero de ejemplo | cobranzapyme',
+}
+
+// Preguntas frecuentes: se muestran en la página y van igual en los datos estructurados (FAQPage) y en llms.txt
+export const FAQ = [
+  ['¿Qué hace cobranzapyme?',
+    'Hacemos el seguimiento de las facturas impagas de tu pyme en nombre de tu empresa: emails cordiales los primeros días, WhatsApp los días 7 y 14 y una llamada el día 20. Vos ves todo en un tablero.'],
+  ['¿Cuánto cuesta?',
+    'El 2,5% de lo que tu cliente pague dentro de los 60 días desde nuestro primer mensaje sobre esa factura. No hay abono mensual, costo de alta ni permanencia. Si no se cobra, no pagás nada. Hoy no sumamos IVA.'],
+  ['¿La plata pasa por ustedes?',
+    'No. Tu cliente te paga directo a tu cuenta, como siempre. Nosotros solo hacemos el reclamo.'],
+  ['¿Qué necesito para empezar?',
+    'Un Excel o CSV con una fila por factura: cliente, email, teléfono, monto, número de factura y vencimiento. Creás tu cuenta online, aceptás las condiciones y empezamos, sin llamadas.'],
+  ['¿Puedo subir facturas que todavía no vencieron?',
+    'Sí. Empezamos a reclamar cada factura la cantidad de días después del vencimiento que elijas (3 días si no elegís otra cosa), y lo podés cambiar desde tu tablero.'],
+  ['¿Son una agencia de cobranza de deudores en mora?',
+    'No. Llegamos antes: recordatorios amables en los primeros días después del vencimiento, para que la factura no llegue a la mora ni a la vía legal. No hacemos intimaciones ni juicios.'],
+  ['¿En qué se diferencia de descontar o vender facturas en un banco?',
+    'Al descontar o vender una factura cobrás antes, pero pagás intereses y comisiones sobre el total. Con nosotros la factura sigue siendo tuya y pagás solo el 2,5% de lo que efectivamente se cobra.'],
+  ['¿Dónde trabajan?',
+    'En toda la Argentina, con pymes, comercios y profesionales que le venden a otras empresas.'],
+]
