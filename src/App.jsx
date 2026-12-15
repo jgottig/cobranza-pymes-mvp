@@ -40,7 +40,7 @@ export default function App({ pagina }) {
       <>
         <Cabecera volver inicio={inicio} />
         <main>{vista === 'alta' ? <Alta /> : vista === 'terminos' ? <Terminos /> : <Panel />}</main>
-        <Pie />
+        <Pie raiz={pagina ? '../' : ''} />
       </>
     )
   }
@@ -66,12 +66,12 @@ export default function App({ pagina }) {
   )
 }
 
-function Pie() {
+function Pie({ raiz = '' }) {
   return (
     <footer className="pie">
       <div className="ancho">
         <b className="logo">cobranza<span>pyme</span></b>
-        <p>Los ejemplos de esta página usan empresas, montos y contactos ficticios. <a href="#panel">Ver un panel de ejemplo</a> · <a href="#terminos">Términos y condiciones</a>.</p>
+        <p>Los ejemplos de esta página usan empresas, montos y contactos ficticios. <a href={raiz + '#panel'}>Ver un panel de ejemplo</a> · <a href={raiz ? raiz + 'terminos/' : '#terminos'}>Términos y condiciones</a>.</p>
       </div>
     </footer>
   )
