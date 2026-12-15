@@ -268,13 +268,21 @@ function Control() {
 
 /* ---------------- ¿Cuánto pagarías? (calculadora de recupero) ---------------- */
 
-function Campo({ id, label, valor, set, sufijo, ayuda, paso = 1 }) {
+// Deja el número entre 0 y el máximo (si hay), también si lo escriben a mano o lo pegan.
+function acotar(x, max) {
+  const n = Number(x)
+  if (!Number.isFinite(n)) return 0
+  return Math.min(Math.max(n, 0), max ?? Infinity)
+}
+
+function Campo({ id, label, valor, set, sufijo, ayuda, paso = 1, max }) {
   return (
     <label className="campo" htmlFor={id}>
       <span>{label}</span>
       <span className="campo-in">
-        <input id={id} type="number" inputMode="decimal" min="0" step={paso} value={valor}
-          onChange={(e) => set(e.target.value === '' ? '' : Number(e.target.value))} />
+        <input id={id} type="number" inputMode="decimal" min="0" max={max} step={paso} value={valor}
+          onChange={(e) => set(e.target.value === '' ? '' : acotar(e.target.value, max))}
+          onBlur={(e) => set(acotar(e.target.value, max))} />
         {sufijo && <em>{sufijo}</em>}
       </span>
       {ayuda && <small>{ayuda}</small>}
@@ -300,7 +308,7 @@ function Comparacion() {
         <div className="comp">
           <div className="calc-in claro">
             <Campo id="f-v" label="Tengo vencido" valor={vencido} set={setVencido} sufijo="$" paso={100000} />
-            <Campo id="f-r" label="Logramos recuperar" valor={recupero} set={setRecupero} sufijo="%" paso={5}
+            <Campo id="f-r" label="Logramos recuperar" valor={recupero} set={setRecupero} sufijo="%" paso={5} max={100}
               ayuda="Es un ejemplo para simular: cambialo como quieras. No es una tasa garantizada." />
           </div>
           <div className="comp-out">
