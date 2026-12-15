@@ -71,7 +71,7 @@ function Pie({ raiz = '' }) {
     <footer className="pie">
       <div className="ancho">
         <b className="logo">cobranza<span>pyme</span></b>
-        <p>Los ejemplos de esta página usan empresas, montos y contactos ficticios. <a href={raiz + '#panel'}>Ver un panel de ejemplo</a> · <a href={raiz ? raiz + 'terminos/' : '#terminos'}>Términos y condiciones</a>.</p>
+        <p>Los ejemplos del sitio usan empresas, montos y contactos ficticios. <a href={raiz + '#panel'}>Ver un panel de ejemplo</a> · <a href={raiz ? raiz + 'terminos/' : '#terminos'}>Términos y condiciones</a>.</p>
       </div>
     </footer>
   )
@@ -108,7 +108,7 @@ function Hero() {
           <p className="kicker antes">Muchas facturas no se cobran porque nadie las reclama</p>
           <h1>Reclamamos tus facturas vencidas. <em>Pagás {PCT} solo si cobrás.</em></h1>
           <p className="lead">
-            Subís tu Excel y hacemos el seguimiento en tu nombre: emails, WhatsApp y una llamada. Tu cliente te paga directo a vos: la plata nunca pasa por nosotros.
+            Subís tu Excel y hacemos el seguimiento en tu nombre: emails, WhatsApp y llamadas. Tu cliente te paga directo a vos: la plata nunca pasa por nosotros.
           </p>
           <div className="acciones">
             <a className="boton lima" {...linkAgenda}>Agendá 15 minutos</a>
@@ -138,7 +138,7 @@ function FacturaHero() {
       </div>
       <div className="fac-monto">{pesos(1320000)}</div>
       <div className="sellos">
-        <span className="sello rojo">Vencida hace 44 días</span>
+        <span className="sello rojo">Vencida hace 14 días</span>
         <span className="sello lima-s">Pagada el día 12</span>
       </div>
       <ol className="fac-linea">

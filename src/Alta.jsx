@@ -166,7 +166,7 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
 
       <div className="condiciones">
         <h4>1. Qué hacemos</h4>
-        <p>Hacemos el seguimiento de las facturas que nos pasás: emails, WhatsApp y una llamada, en nombre de tu empresa y con tono cordial. Nos podés pasar facturas vencidas y también facturas que todavía no vencieron: empezamos a reclamar cada una {inicio}, y ese plazo lo podés cambiar desde tu tablero. Si tu cliente discute una factura, lo atiende una persona. No somos una agencia de cobranza de deudores en mora ni hacemos gestión judicial. Cada factura tiene un ciclo de {VENTANA_DIAS} días: del día 1 al 30, emails, WhatsApp los días 7 y 14 y una llamada el día 20; del día 31 al 60, un recordatorio por semana y una segunda llamada cerca del día 45. Si no se cobra, vuelve a tu empresa con el historial y decidís vos el próximo paso.</p>
+        <p>Hacemos el seguimiento de las facturas que nos pasás: emails, WhatsApp y llamadas, en nombre de tu empresa y con tono cordial. Nos podés pasar facturas vencidas y también facturas que todavía no vencieron: empezamos a reclamar cada una {inicio}, y ese plazo lo podés cambiar desde tu tablero. Si tu cliente discute una factura, lo atiende una persona. No somos una agencia de cobranza de deudores en mora ni hacemos gestión judicial. Cada factura tiene un ciclo de {VENTANA_DIAS} días: del día 1 al 30, emails, WhatsApp los días 7 y 14 y una llamada el día 20; del día 31 al 60, un recordatorio por semana y una segunda llamada cerca del día 45. Si no se cobra, vuelve a tu empresa con el historial y decidís vos el próximo paso.</p>
 
         <h4>2. Nos autorizás a contactar a tus clientes en tu nombre</h4>
         <p>
