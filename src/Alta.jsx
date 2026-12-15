@@ -199,10 +199,14 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
         </p>
       </div>
 
+      <p className="link-tyc">
+        Esto es un resumen. <a href="#terminos" target="_blank" rel="noopener">Leer TyC completos</a> (se abre en otra pestaña).
+      </p>
+
       <label className="acepto">
         <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
         <span>
-          Leí y acepto estas condiciones. Entiendo que <b>{empresa} tiene que pagar el {pct} solo sobre lo que se recupere</b>:
+          Leí y acepto estas condiciones y los Términos y Condiciones completos. Entiendo que <b>{empresa} tiene que pagar el {pct} solo sobre lo que se recupere</b>:
           cada factura que se pague dentro de los {VENTANA_DIAS} días desde el primer mensaje. Ejemplo: por una factura de {ej}, pagamos {ejFee}.
           {' '}Entiendo que <b>las facturas que dejen de figurar en mi lista mensual se consideran pagadas</b>, salvo que avise
           dentro de los {DIAS_AVISO_BAJA} días hábiles que salieron por otro motivo.

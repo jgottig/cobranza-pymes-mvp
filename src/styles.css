@@ -504,3 +504,15 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .ajuste label{display:grid;gap:2px}
 .ajuste .ok-ajuste{grid-column:1/-1;margin:0;color:#2f6b00}
 @media(max-width:640px){.ajuste{grid-template-columns:minmax(0,1fr)}}
+
+/* Términos y condiciones completos */
+.link-tyc{margin:24px 0 0;font-weight:600}
+.link-tyc a{color:var(--tinta);text-decoration:underline;text-underline-offset:3px;font-weight:800}
+.terminos .indice{border:1px solid #d9dbe3;border-radius:14px;padding:16px 20px;background:#fff;margin:8px 0 8px}
+.terminos .indice ol{margin:0;padding-left:22px;columns:2;column-gap:28px}
+.terminos .indice li{margin:3px 0;break-inside:avoid}
+.terminos .indice a{color:var(--tinta)}
+.terminos .condiciones section{scroll-margin-top:84px}
+.terminos .condiciones p+p{margin-top:8px}
+.fin-tyc{margin-top:32px}
+@media(max-width:620px){.terminos .indice ol{columns:1}}

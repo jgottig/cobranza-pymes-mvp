@@ -1,0 +1,135 @@
+import React from 'react'
+import { DIAS_AVISO_BAJA, DIAS_INICIO, PCT, VENTANA_DIAS, textoInicio } from './data.js'
+
+// Términos y Condiciones completos. Borrador: lo tiene que revisar un abogado antes de usarse.
+// Los datos entre corchetes se completan cuando exista la sociedad.
+
+const DIAS_PAGO = 10
+const DIAS_SUSPENSION = 10
+const DIAS_CAMBIOS = 30
+
+export default function Terminos() {
+  const secciones = [
+    ['Quiénes somos y a quién va dirigido', [
+      <>Estos Términos y Condiciones (los “Términos”) regulan el servicio de seguimiento de cobranzas que presta <b>[Razón social del prestador]</b>, CUIT <b>[a completar]</b>, con domicilio en <b>[a completar]</b> (“nosotros” o el “Prestador”), a través de cobranzapyme (el “Servicio”).</>,
+      <>El Servicio es para empresas, comercios y profesionales que lo usan en su actividad económica (“vos” o el “Cliente”). No está pensado para consumidores finales. Al crear tu cuenta confirmás que lo contratás para tu actividad y que la persona que lo acepta tiene facultades para obligar a tu empresa.</>,
+      <>Llamamos “Deudor” a cada cliente tuyo que tiene facturas que nos pasás para hacer el seguimiento.</>,
+    ]],
+    ['Cómo se aceptan', [
+      <>Aceptás estos Términos al marcar la casilla de aceptación y tocar “Acepto y empiezo” al crear tu cuenta. Esa aceptación electrónica tiene el mismo valor que una firma en papel entre las partes.</>,
+      <>El resumen de condiciones que ves en el alta forma parte de estos Términos. Si algo del resumen y de estos Términos no coincide, vale lo que sea más favorable para vos.</>,
+      <>Podés guardar o imprimir esta página cuando quieras.</>,
+    ]],
+    ['Qué hacemos', [
+      <>Hacemos el seguimiento de las facturas que nos pasás, vencidas o por vencer: emails los primeros días, WhatsApp los días 7 y 14 y una llamada el día 20, en nombre de tu empresa y con tono cordial. Empezamos a reclamar cada factura {textoInicio(DIAS_INICIO)} (o en el plazo que elijas en tu tablero).</>,
+      <>Nosotros definimos el texto, el canal y el horario de cada mensaje dentro de esa secuencia. Podés pedirnos ver los modelos de mensaje y sugerir cambios, y los aplicamos si son razonables y respetan la cláusula 7.</>,
+      <>No somos un estudio jurídico ni una agencia de cobranza de deudores en mora: no hacemos intimaciones formales, no iniciamos acciones judiciales y no damos asesoramiento legal ni contable. Cuando una factura no se cobra, decidís vos el próximo paso.</>,
+      <>Nuestra obligación es de medios: hacemos los contactos con diligencia, pero no garantizamos que tus clientes paguen, ni un porcentaje de cobro ni un plazo.</>,
+    ]],
+    ['Nos autorizás a contactar a tus clientes en tu nombre', [
+      <>Nos autorizás a contactar a tus Deudores en nombre de tu empresa por email, WhatsApp y teléfono, desde nuestras propias direcciones y números, para gestionar el cobro de las facturas que nos pasás. En cada mensaje nombramos a tu empresa.</>,
+      <>Esta autorización es solo para recordar el pago, enviar la factura, recibir avisos de pago o comprobantes y registrar promesas de pago. No nos autoriza a cobrar, a recibir dinero, a otorgar quitas, planes de pago ni prórrogas, ni a reconocer reclamos en tu nombre. Si un Deudor nos propone algo de eso, te lo pasamos para que decidas vos.</>,
+      <>Podés limitar o revocar la autorización para un Deudor o una factura desde tu tablero o por email. La revocación no cambia lo que dice la cláusula 8 sobre facturas ya reclamadas.</>,
+    ]],
+    ['La plata va directo a vos', [
+      <>Tus Deudores te pagan a vos, a tus cuentas, como siempre. Nunca recibimos, retenemos ni manejamos ese dinero. Si por error un Deudor nos transfiere algo, te lo devolvemos dentro de los 5 días hábiles de enterarnos, sin descuentos.</>,
+    ]],
+    ['Lo que nos garantizás', [
+      <>Que las facturas que nos pasás son reales, están emitidas conforme a la ley, el monto es el que corresponde y el Deudor efectivamente te lo debe.</>,
+      <>Que no las cediste ni las vendiste a un banco, una financiera o un fideicomiso (por ejemplo, por factoring o descuento), y que no están en juicio, en mediación ni reclamadas por otra agencia. Si eso cambia, nos avisás y la sacás de la lista.</>,
+      <>Que tenés derecho a compartirnos los datos de contacto de tus Deudores y a que los usemos para este fin, conforme a la Ley 25.326 de Protección de Datos Personales.</>,
+      <>Que los datos que cargás (montos, fechas, emails, teléfonos) son correctos y los mantenés actualizados.</>,
+      <>Si algo de esto no es cierto y por eso un Deudor o un tercero nos reclama, vos te hacés cargo de ese reclamo y de los gastos razonables que nos genere, incluidos honorarios de abogados.</>,
+    ]],
+    ['Cómo tratamos a tus clientes', [
+      <>Contactamos a tus Deudores con trato digno y respetuoso: sin amenazas, sin mensajes que puedan avergonzarlos y sin hablar de la deuda con terceros.</>,
+      <>Solo escribimos o llamamos de lunes a viernes de 9 a 20 h, salvo que el Deudor nos pida otro horario. Si un Deudor nos pide no ser contactado por un canal, dejamos de usarlo y te avisamos.</>,
+      <>Si un Deudor discute una factura, pausamos el reclamo de esa factura y te lo informamos para que lo resuelvas vos.</>,
+    ]],
+    ['Nuestra comisión', [
+      <>Nos pagás el <b>{PCT} solo sobre lo que se recupere</b>: el {PCT} de cada importe que tu Deudor pague, total o parcialmente, dentro de los {VENTANA_DIAS} días corridos desde nuestro primer mensaje sobre esa factura. Si no se paga en ese plazo, no nos debés nada por ella.</>,
+      <>Cuenta como pago cualquier forma de cancelación de la factura dentro de ese plazo: transferencia, cheque, efectivo, compensación, pago en especie o un plan de pago acordado con el Deudor (en ese caso, por cada cuota que se pague dentro del plazo). Si aceptás una quita, la comisión se calcula sobre lo que efectivamente cobres.</>,
+      <>Si después de nuestro primer mensaje sacás una factura de la gestión o revocás la autorización, y esa factura se paga dentro de los {VENTANA_DIAS} días desde ese primer mensaje, la comisión se aplica igual.</>,
+      <>No hay abono mensual, costo de alta ni permanencia mínima.</>,
+      <>[Definir si el {PCT} incluye IVA o si el IVA se suma cuando corresponda.]</>,
+    ]],
+    ['Control mensual (auditoría)', [
+      <>Una vez por mes nos mandás tu lista actualizada de facturas pendientes. La comparamos con la del mes anterior. Si una factura que estábamos reclamando ya no figura, dejamos de reclamarla y la consideramos pagada.</>,
+      <>Antes de facturarte te mandamos por email el detalle de esas facturas. Tenés <b>{DIAS_AVISO_BAJA} días hábiles</b> desde que lo recibís para avisarnos si alguna salió de la lista por otro motivo (por ejemplo, la anulaste o hiciste una nota de crédito), con el comprobante. Esas facturas no se cobran.</>,
+      <>Si no nos avisás en ese plazo, el detalle se toma como aceptado y facturamos la comisión. Después de ese plazo solo revisamos un caso si nos mandás una nota de crédito o una anulación emitida antes de que la factura saliera de la lista; si corresponde, te acreditamos la comisión en la factura siguiente.</>,
+      <>Si no nos mandás la lista del mes, podemos pedírtela por email. Si pasan {DIAS_AVISO_BAJA} días hábiles sin respuesta, tomamos como pagadas las facturas cuyo Deudor nos haya informado el pago o enviado un comprobante, y pausamos el resto hasta tener la lista.</>,
+      <>También podemos pedirte, con un aviso razonable, el comprobante de pago o el estado de cuenta de las facturas que gestionamos. Si una factura se cobró dentro del plazo y no figuraba como pagada, la comisión se aplica igual.</>,
+    ]],
+    ['Facturación y pago', [
+      <>Te facturamos una vez por mes, con el detalle de cada factura cobrada. Pagás por transferencia dentro de los <b>{DIAS_PAGO} días corridos</b> desde que recibís nuestra factura.</>,
+      <>Si no pagás a tiempo, el importe adeudado genera un interés igual a la tasa activa del Banco de la Nación Argentina para operaciones de descuento de documentos a 30 días, desde el vencimiento hasta el pago. La mora es automática, sin necesidad de intimación.</>,
+      <>Si la deuda sigue impaga {DIAS_SUSPENSION} días después de que te avisemos por email, podemos suspender el Servicio (dejar de mandar mensajes) hasta que pagues. Durante la suspensión la comisión sigue valiendo para las facturas ya reclamadas.</>,
+      <>Si no estás de acuerdo con una factura nuestra, avisanos por email antes de su vencimiento. Pagás la parte que no discutís y resolvemos el resto de buena fe.</>,
+    ]],
+    ['Tus datos y los de tus clientes', [
+      <>Vos sos el responsable de la base de datos de tus Deudores. Nosotros tratamos esos datos por cuenta tuya, solo para prestar el Servicio, conforme al artículo 25 de la Ley 25.326.</>,
+      <>Aplicamos medidas de seguridad razonables, no vendemos ni compartimos los datos con terceros, salvo con los proveedores que necesitamos para enviar mensajes (email, WhatsApp, telefonía, alojamiento), que tienen obligaciones de confidencialidad.</>,
+      <>Cuando te das de baja, borramos los datos de tus Deudores dentro de los 30 días, salvo lo que la ley nos obligue a guardar o lo que necesitemos para facturar comisiones pendientes o para defendernos ante un reclamo.</>,
+      <>Podemos usar información agregada y anonimizada (por ejemplo, tasas de cobro por rubro), que no permite identificarte ni identificar a tus Deudores, para mejorar el Servicio.</>,
+    ]],
+    ['Registro de contactos', [
+      <>Guardamos un registro de cada contacto con tus Deudores (fecha, canal, mensaje y respuesta). Podés pedirlo por factura mientras tengas la cuenta. Ese registro sirve como constancia de las gestiones realizadas y para calcular la comisión.</>,
+    ]],
+    ['Confidencialidad', [
+      <>Lo que nos pasás (facturas, montos, clientes, condiciones comerciales) es confidencial. No lo usamos para otra cosa ni lo mostramos a terceros, salvo que la ley o un juez lo exijan.</>,
+      <>Las condiciones comerciales que te ofrecemos también son confidenciales.</>,
+    ]],
+    ['Límite de responsabilidad', [
+      <>Respondemos por los daños que te causemos por no cumplir estos Términos. Nuestra responsabilidad total por todos los reclamos vinculados al Servicio se limita al total de comisiones que nos pagaste en los 12 meses anteriores al hecho que origina el reclamo.</>,
+      <>No respondemos por el lucro cesante, por las facturas que tus Deudores no paguen, ni por fallas de servicios de terceros que no controlamos (proveedores de email, WhatsApp, telefonía o internet), ni por caso fortuito o fuerza mayor.</>,
+      <>Estos límites no se aplican si el daño se debe a dolo o culpa grave de nuestra parte, ni a los casos en que la ley no permite limitar la responsabilidad.</>,
+    ]],
+    ['Plataforma y contenidos', [
+      <>La plataforma, el tablero, los modelos de mensajes y la marca son nuestros. Te damos una licencia para usarlos mientras tengas la cuenta, solo para tu empresa. No podés copiarlos, revenderlos ni usarlos para armar un servicio que compita con el nuestro.</>,
+      <>Podemos hacer mantenimiento o cambios en la plataforma. Si una interrupción programada afecta el envío de mensajes, te avisamos con anticipación.</>,
+    ]],
+    ['Duración y baja', [
+      <>El contrato dura por tiempo indeterminado. Te das de baja cuando quieras, sin costo y sin permanencia, avisándonos por email. Dejamos de mandar mensajes ese mismo día hábil.</>,
+      <>Nosotros podemos terminar el contrato con un aviso de 30 días. También podemos terminarlo de inmediato, avisándote por email, si no pagás después de la suspensión, si nos diste datos falsos, si nos pasás facturas que no son reales o están cedidas, o si usás el Servicio para algo ilegal.</>,
+      <>Después de la baja, la comisión sigue valiendo para las facturas que se paguen dentro de los {VENTANA_DIAS} días desde mensajes que ya enviamos, y el control mensual de la cláusula 9 se hace una última vez sobre esas facturas.</>,
+    ]],
+    ['Cambios en estos Términos', [
+      <>Podemos cambiar estos Términos avisándote por email con al menos {DIAS_CAMBIOS} días de anticipación. Si no estás de acuerdo, podés darte de baja antes de que el cambio entre en vigencia, sin costo.</>,
+      <>Los cambios no se aplican a las facturas que ya estábamos reclamando, salvo que sean a tu favor.</>,
+    ]],
+    ['Avisos', [
+      <>Todos los avisos entre nosotros se hacen por email. Los nuestros los mandamos al email de trabajo y para notificaciones de pago que cargaste en tu cuenta, y se consideran recibidos el día hábil siguiente a su envío. Mantené ese email actualizado.</>,
+    ]],
+    ['Cesión', [
+      <>No podés ceder este contrato sin nuestro acuerdo por escrito. Vos ya aceptás que podamos cederlo a una sociedad que continúe el Servicio, avisándote por email; en ese caso podés darte de baja sin costo.</>,
+    ]],
+    ['Ley y jurisdicción', [
+      <>Estos Términos se rigen por las leyes de la República Argentina. Ante cualquier diferencia, primero intentamos resolverla de buena fe por email durante 15 días. Si no se resuelve, las partes se someten a los tribunales ordinarios de <b>[ciudad a definir]</b>.</>,
+      <>Si alguna cláusula se declara inválida, el resto sigue vigente.</>,
+    ]],
+  ]
+
+  return (
+    <section className="sec alta terminos" id="terminos">
+      <div className="ancho angosto">
+      <h1 className="titulo">Términos y Condiciones</h1>
+      <p className="borrador">Borrador – pendiente de revisión legal</p>
+      <p className="sub">Versión completa de las condiciones que aceptás al crear tu cuenta. Los datos entre corchetes se completan antes del lanzamiento.</p>
+      <nav className="indice" aria-label="Índice">
+        <ol>
+          {secciones.map(([t], i) => <li key={t}><a href={`#tyc-${i + 1}`} onClick={(e) => { e.preventDefault(); document.getElementById(`tyc-${i + 1}`)?.scrollIntoView() }}>{t}</a></li>)}
+        </ol>
+      </nav>
+      <div className="condiciones">
+        {secciones.map(([t, ps], i) => (
+          <section key={t} id={`tyc-${i + 1}`}>
+            <h4>{i + 1}. {t}</h4>
+            {ps.map((p, j) => <p key={j}>{p}</p>)}
+          </section>
+        ))}
+      </div>
+      <p className="chico fin-tyc">Última actualización: borrador del 15/12/2026. <a href="#empezar">Ir al alta</a></p>
+      </div>
+    </section>
+  )
+}

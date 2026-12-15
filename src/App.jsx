@@ -3,6 +3,7 @@ import { COMISION, HISTORIA, PCT, pesos, rellenar } from './data.js'
 import { CargaFacturas } from './Carga.jsx'
 import Alta from './Alta.jsx'
 import Panel from './Panel.jsx'
+import Terminos from './Terminos.jsx'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -10,7 +11,7 @@ const BASE = import.meta.env.BASE_URL
 // Mientras esté vacío, el botón muestra un aviso y no lleva a ningún lado.
 const AGENDA_URL = ''
 
-const VISTAS = { '#empezar': 'alta', '#panel': 'panel' }
+const VISTAS = { '#empezar': 'alta', '#panel': 'panel', '#terminos': 'terminos' }
 const vistaActual = () => (typeof window !== 'undefined' && VISTAS[window.location.hash]) || 'inicio'
 
 export default function App() {
@@ -35,7 +36,7 @@ export default function App() {
     return (
       <>
         <Cabecera volver />
-        <main>{vista === 'alta' ? <Alta /> : <Panel />}</main>
+        <main>{vista === 'alta' ? <Alta /> : vista === 'terminos' ? <Terminos /> : <Panel />}</main>
         <Pie />
       </>
     )
@@ -67,7 +68,7 @@ function Pie() {
     <footer className="pie">
       <div className="ancho">
         <b className="logo">cobranza<span>pyme</span></b>
-        <p>Sitio de demostración. Empresas, montos y contactos ficticios: no se envía ningún mensaje real. <a href="#panel">Ver un panel de ejemplo</a>.</p>
+        <p>Sitio de demostración. Empresas, montos y contactos ficticios: no se envía ningún mensaje real. <a href="#panel">Ver un panel de ejemplo</a> · <a href="#terminos">Términos y condiciones</a>.</p>
       </div>
     </footer>
   )
