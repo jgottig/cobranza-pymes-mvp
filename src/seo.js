@@ -6,7 +6,7 @@ export const SITE_URL = 'https://jgottig.github.io/cobranza-pymes-mvp/'
 
 // Link de la página de reservas para la reunión de 15 minutos (por ejemplo, Google Calendar).
 // Mientras esté vacío, todos los botones de "Agendá 15 minutos" llevan a la sección #agenda de la portada.
-export const AGENDA_URL = ''
+export const AGENDA_URL = 'https://calendar.app.google/yftGpeVTiAQd21SNA'
 export const linkAgenda = AGENDA_URL
   ? { href: AGENDA_URL, target: '_blank', rel: 'noopener noreferrer' }
   : { href: '#agenda' }
