@@ -50,6 +50,7 @@ export default function App() {
         <Control />
         <Comparacion />
         <Demo />
+        <Tablero />
         <Agenda />
       </main>
       <Pie />
@@ -81,7 +82,7 @@ function Cabecera({ volver }) {
           <nav className="menu"><a className="cta-mini" href="#top">Volver al inicio</a></nav>
         ) : (
         <nav className="menu">
-          <a href="#comparacion">Comparación</a>
+          <a href="#comparacion">Cuánto pagás</a>
           <a href="#demo">Demo</a>
           <a href="#agenda">Agendá 15 min</a>
           <a className="ingresar" href="#panel">Ingresar</a>
@@ -155,24 +156,27 @@ function FacturaHero() {
 
 function Antes() {
   const etapas = [
-    { cuando: 'Primeras semanas después del vencimiento', quien: 'Nosotros', que: 'Recordatorios amables por email, WhatsApp y una llamada, en nombre de tu empresa. La relación con tu cliente queda intacta.', aca: true },
-    { cuando: 'Si la deuda sigue', quien: 'Cobranza de deudores en mora', que: 'Agencias que reclaman deudas atrasadas. Tono más duro y más tensión con tu cliente.' },
-    { cuando: 'Último recurso', quien: 'Vía legal', que: 'Carta documento, abogados y juicio. Más tiempo y más costo.' },
+    { quien: 'Factura vencida', que: 'Tu cliente no te pagó en la fecha.', tipo: 'inicio' },
+    { quien: 'Nosotros', que: 'Recordatorios cordiales por email, WhatsApp y una llamada, en nombre de tu empresa. La relación con tu cliente queda intacta.', tipo: 'aca' },
+    { quien: 'Cobranza de deudores en mora', que: 'Agencias que reclaman deudas atrasadas. Tono más duro y más tensión con tu cliente.' },
+    { quien: 'Vía legal', que: 'Carta documento, abogados y juicio. Más tiempo y más costo.' },
   ]
   return (
     <section className="sec" id="antes">
       <div className="ancho">
         <h2 className="titulo">Llegamos antes de que la deuda se complique</h2>
         <p className="sub">
-          No somos una agencia de cobranza de deudores en mora ni un estudio jurídico. Somos un reclamo automático y cordial en los primeros días después del vencimiento, para que tus facturas no lleguen a esas instancias.
+          No somos una agencia de cobranza de deudores en mora ni un estudio jurídico. Automatizamos tu reclamo de manera cordial vía E-Mail y WhatsApp en los primeros días después del vencimiento, para que tus facturas no lleguen a esas instancias.
         </p>
-        <ol className="etapas">
-          {etapas.map((e) => (
-            <li key={e.quien} className={e.aca ? 'aca' : ''}>
-              {e.aca && <span className="etiqueta-aca">Acá estamos</span>}
-              <small>{e.cuando}</small>
-              <b>{e.quien}</b>
-              <p>{e.que}</p>
+        <ol className="ruta" aria-label="El camino de una factura vencida">
+          {etapas.map((e, i) => (
+            <li key={e.quien} className={e.tipo || ''}>
+              <span className="ruta-n" aria-hidden="true">{i + 1}</span>
+              <div className="ruta-t">
+                {e.tipo === 'aca' && <span className="etiqueta-aca">Acá estamos</span>}
+                <b>{e.quien}</b>
+                <p>{e.que}</p>
+              </div>
             </li>
           ))}
         </ol>
@@ -182,11 +186,53 @@ function Antes() {
   )
 }
 
+function Tablero() {
+  const filas = [
+    ['Frigorífico Las Tunas SA', 845000, 'Pago informado', 'e-info'],
+    ['Molienda San Carlos SA', 2480000, 'Promesa de pago', 'e-prom'],
+    ['Transportes Ruta Once SRL', 1320000, 'Pagada', 'e-paga'],
+    ['Talleres Villa Amelia SA', 958000, 'Reclamada', 'e-recl'],
+  ]
+  return (
+    <section className="sec" id="tablero">
+      <div className="ancho tablero-sec">
+        <div>
+          <h2 className="titulo">Hacele el seguimiento desde un tablero</h2>
+          <p className="sub">Ves cada factura con su estado y qué le dijimos a cada cliente. Cuando un cliente avisa que pagó, lo confirmás vos con un toque, porque la plata entra a tu cuenta.</p>
+          <ul className="tablero-lista">
+            <li>Estado de cada factura, al día.</li>
+            <li>Historial de emails, WhatsApp y llamadas.</li>
+            <li>Pagos para confirmar y comprobantes.</li>
+          </ul>
+          <a className="boton negro-b" href="#panel">Ver un tablero de ejemplo</a>
+        </div>
+        <div className="mini-tablero" aria-label="Vista previa del tablero, con datos de ejemplo">
+          <span className="etiqueta">Ejemplo</span>
+          <dl className="mini-kpis">
+            <div><dt>Por cobrar</dt><dd className="mono">{pesos(4283000)}</dd></div>
+            <div><dt>Cobrado</dt><dd className="mono">{pesos(1320000)}</dd></div>
+            <div><dt>Para confirmar</dt><dd className="mono">1</dd></div>
+          </dl>
+          <ul className="mini-lista">
+            {filas.map(([c, m, e, k]) => (
+              <li key={c}>
+                <span className="ml-c">{c}</span>
+                <b className="mono">{pesos(m)}</b>
+                <span className={'estado ' + k}>{e}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function Control() {
   const items = [
     ['Te enterás de todo', 'Te copiamos en el primer y en el último email, y te mandamos un resumen todos los días.'],
     ['Tono amable', 'Mensajes cordiales en nombre de tu empresa. Cuidamos la relación con tu cliente.'],
-    ['Una persona para los reclamos', 'Si tu cliente discute la factura, lo atiende una persona, no un mensaje automático.'],
+    ['Tu empresa recibe los pagos', 'Tu cliente le paga directo a tu empresa, no a nosotros. Nosotros solo gestionamos el reclamo.'],
   ]
   return (
     <section className="sec" id="control">
@@ -205,7 +251,7 @@ function Control() {
   )
 }
 
-/* ---------------- Comparación con vender la factura ---------------- */
+/* ---------------- ¿Cuánto pagarías? (calculadora de recupero) ---------------- */
 
 function Campo({ id, label, valor, set, sufijo, ayuda, paso = 1 }) {
   return (
@@ -222,44 +268,38 @@ function Campo({ id, label, valor, set, sufijo, ayuda, paso = 1 }) {
 }
 
 function Comparacion() {
-  const [monto, setMonto] = useState(1000000)
-  const [dias, setDias] = useState(90)
-  const [tna, setTna] = useState(35)
+  const [vencido, setVencido] = useState(5000000)
+  const [recupero, setRecupero] = useState(60)
 
-  const m = Number(monto) || 0
-  const costoBanco = m * ((Number(tna) || 0) / 100) * ((Number(dias) || 0) / 365)
-  const costoNos = m * COMISION
-  const dif = costoBanco - costoNos
-  const max = Math.max(costoBanco, costoNos, 1)
+  const v = Math.max(Number(vencido) || 0, 0)
+  const r = Math.min(Math.max(Number(recupero) || 0, 0), 100)
+  const recuperado = v * (r / 100)
+  const pago = recuperado * COMISION
+  const queda = recuperado - pago
 
   return (
     <section className="sec" id="comparacion">
       <div className="ancho">
-        <h2 className="titulo">Vender tu factura o gestionar su cobro</h2>
-        <p className="sub">Descontarla en un banco o financiera cuesta intereses aunque tu cliente pague. Con nosotros pagás {PCT} de lo que tu cliente pague en los 60 días desde el primer mensaje.</p>
+        <h2 className="titulo">¿Cuánto pagarías?</h2>
+        <p className="sub">Pagás {PCT} solo de lo que tu cliente te pague en los 60 días desde el primer mensaje. Si no recuperamos nada, no pagás nada.</p>
         <div className="comp">
           <div className="calc-in claro">
-            <Campo id="f-m" label="Monto de la factura" valor={monto} set={setMonto} sufijo="$" paso={50000} />
-            <Campo id="f-d" label="Días hasta que te paguen" valor={dias} set={setDias} sufijo="días" />
-            <Campo id="f-t" label="Tasa anual del banco (TNA)" valor={tna} set={setTna} sufijo="%"
-              ayuda="Estimación de ejemplo. Poné la tasa que te ofrecen." />
+            <Campo id="f-v" label="Tengo vencido" valor={vencido} set={setVencido} sufijo="$" paso={100000} />
+            <Campo id="f-r" label="Logramos recuperar" valor={recupero} set={setRecupero} sufijo="%" paso={5}
+              ayuda="Es un ejemplo para simular: cambialo como quieras. No es una tasa garantizada." />
           </div>
           <div className="comp-out">
             <div className="barra-c">
-              <span>Vender la factura</span>
-              <div className="pista"><div className="lleno rojo-b" style={{ width: (costoBanco / max) * 100 + '%' }} /></div>
-              <b>{pesos(costoBanco)}</b>
+              <span>Recuperado ({r.toLocaleString('es-AR')}%)</span>
+              <div className="pista"><div className="lleno lima-b" style={{ width: r + '%' }} /></div>
+              <b>{pesos(recuperado)}</b>
             </div>
-            <div className="barra-c">
-              <span>Gestionar el cobro con nosotros ({PCT})</span>
-              <div className="pista"><div className="lleno lima-b" style={{ width: (costoNos / max) * 100 + '%' }} /></div>
-              <b>{pesos(costoNos)}</b>
+            <div className="pago-calc">
+              <span>Tu pago sería solo</span>
+              <b className="mono">{pesos(pago)}</b>
+              <small>{PCT} de lo recuperado</small>
             </div>
-            <p className="veredicto">
-              {dif > 0
-                ? <>Te ahorrás <b>{pesos(dif)}</b> en esta factura. Y si no se cobra, no pagás nada.</>
-                : <>Con estos números, vender la factura sale <b>{pesos(-dif)}</b> menos. Conviene solo si necesitás la plata hoy.</>}
-            </p>
+            <p className="veredicto">Te quedan <b>{pesos(queda)}</b>. Tu cliente te paga directo a vos y después te facturamos el {PCT}.</p>
           </div>
         </div>
       </div>

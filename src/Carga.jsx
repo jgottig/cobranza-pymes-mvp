@@ -122,7 +122,7 @@ export function CargaFacturas({ despues, idPaso = 'entendimos', primerPaso = 1 }
         </div>
 
         <div className="paso-demo">
-          <h3><span className="paso-n">{n(1)}</span> Subí tu archivo</h3>
+          <h3><span className="paso-n">{n(1)}</span> Subí tu archivo para simularlo</h3>
           <label
             className={'zona' + (arrastre ? ' activa' : '')}
             onDragOver={(e) => { e.preventDefault(); setArrastre(true) }}
