@@ -105,8 +105,8 @@ function Hero() {
     <section className="hero" id="top">
       <div className="ancho hero-in">
         <div>
-          <p className="kicker antes">Antes de la mora y de la vía legal</p>
-          <h1>Gestionamos el cobro de tus facturas vencidas. <em>Pagás {PCT} solo si cobrás.</em></h1>
+          <p className="kicker antes">Muchas facturas no se cobran porque nadie las reclama</p>
+          <h1>Reclamamos tus facturas vencidas. <em>Pagás {PCT} solo si cobrás.</em></h1>
           <p className="lead">
             Subís tu Excel y hacemos el seguimiento en tu nombre: emails, WhatsApp y una llamada. Tu cliente te paga directo a vos: la plata nunca pasa por nosotros.
           </p>
