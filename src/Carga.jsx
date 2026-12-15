@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { CAMPOS, EJEMPLO, pesos } from './data.js'
+import { CAMPOS, EJEMPLO, aFecha, hoy0, pesos } from './data.js'
 
 // Lectura del Excel o CSV, detección de columnas y resumen.
 // Se usa en la demo de la portada y en el alta ("Empezá ahora").
@@ -98,6 +98,10 @@ export function CargaFacturas({ despues, idPaso = 'entendimos', primerPaso = 1 }
   const validas = facturas.filter((f) => f.cliente && f.monto != null)
   const total = validas.reduce((s, f) => s + f.monto, 0)
   const clientes = new Set(validas.map((f) => f.cliente)).size
+  const hoy = hoy0()
+  const vencidas = validas.filter((f) => { const d = aFecha(f.vencimiento); return d && d < hoy })
+  const porVencer = validas.filter((f) => { const d = aFecha(f.vencimiento); return d && d >= hoy })
+  const sinFecha = validas.length - vencidas.length - porVencer.length
   const lista = filas && faltan.length === 0 && validas.length > 0
   const n = (k) => primerPaso + k
 
@@ -170,7 +174,7 @@ export function CargaFacturas({ despues, idPaso = 'entendimos', primerPaso = 1 }
         </div>
       )}
 
-      {lista && despues({ validas, total, clientes, vuelta, paso: n(3) })}
+      {lista && despues({ validas, total, clientes, vencidas, porVencer, sinFecha, vuelta, paso: n(3) })}
     </>
   )
 }

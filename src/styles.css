@@ -496,3 +496,11 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .ml-c{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:560px){.mini-kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mini-kpis div:last-child{grid-column:1/-1}.mini-lista li{grid-template-columns:minmax(0,1fr) auto}.mini-lista .estado{grid-column:1/-1;justify-self:start}}
 @media(min-width:821px){.ruta::before{right:calc((100% - 54px)/4 - 22px)}}
+
+/* Alta: vencidas y por vencer; ajuste de inicio del reclamo en el tablero */
+.resumen.resumen4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.resumen.resumen4{grid-template-columns:repeat(2,minmax(0,1fr))}.resumen.resumen4 div:nth-child(3){border-inline-start:0}.resumen.resumen4 div:nth-child(n+3){border-top:1px solid var(--borde)}.resumen.resumen4 div:nth-child(4){border-inline-start:1px solid var(--borde)}}
+.ajuste{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:8px 20px;align-items:center;padding:18px 20px;margin:0 0 28px;background:var(--papel);border:1px solid var(--borde);border-radius:var(--r);box-shadow:var(--sombra)}
+.ajuste label{display:grid;gap:2px}
+.ajuste .ok-ajuste{grid-column:1/-1;margin:0;color:#2f6b00}
+@media(max-width:640px){.ajuste{grid-template-columns:minmax(0,1fr)}}

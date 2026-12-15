@@ -13,7 +13,7 @@ Una sola página corta:
 - Calculadora "¿Cuánto pagarías?": monto vencido y porcentaje recuperado (ejemplo editable, no es una tasa garantizada); el pago es el 2,5% de lo recuperado.
 - Demo: las columnas que necesita el Excel (cliente, email, teléfono, monto, factura y vencimiento), archivos de ejemplo, carga del Excel o CSV, detección de columnas y la secuencia del día 1 al día 20, hasta el pago.
 - Sección "Hacele el seguimiento desde un tablero" con una vista previa y un link al panel de ejemplo.
-- Empezá ahora (`#empezar`, en `src/Alta.jsx`): alta en modo demo con datos de la empresa, condiciones (borrador pendiente de revisión legal) y carga del Excel. No hay backend: no se crea ninguna cuenta y no se guarda ni se envía nada.
+- Empezá ahora (`#empezar`, en `src/Alta.jsx`): alta en modo demo con datos de la empresa, cuántos días después del vencimiento empezar a reclamar (3 por defecto), condiciones (borrador pendiente de revisión legal) y carga del Excel con facturas vencidas o por vencer. No hay backend: no se crea ninguna cuenta y no se guarda ni se envía nada.
 - Panel de clientes (`#panel`, en `src/Panel.jsx` y `src/panelDatos.js`): botón "Entrar al tablero" (cuenta de ejemplo test-admin) para mostrar en reuniones. No hay contraseña ni usuarios reales; todos los datos son inventados. Muestra el estado de cada factura, el flujo "ya pagué" (pausa de hasta 72 h y confirmación con un toque) y ejemplos de revisión automática de comprobantes.
 - Propuestas de diseño (`public/disenos/`): tres estilos (Confianza, Cercano, Fintech) con el mismo texto, para elegir. Son páginas aparte y no cambian el sitio actual.
 - Agendá una demo de 15 minutos: el link de reservas va en `AGENDA_URL`, en `src/App.jsx` (pendiente).

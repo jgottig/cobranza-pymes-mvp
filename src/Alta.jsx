@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { COMISION, PCT, VENTANA_DIAS, pesos } from './data.js'
+import { COMISION, DIAS_AVISO_BAJA, DIAS_INICIO, OPCIONES_INICIO, PCT, VENTANA_DIAS, pesos, textoInicio } from './data.js'
 import { CargaFacturas } from './Carga.jsx'
 
 // Alta sin hablar con nadie: datos, condiciones y Excel.
@@ -44,7 +44,7 @@ function Progreso({ paso }) {
 
 export default function Alta() {
   const [paso, setPaso] = useState(0)
-  const [datos, setDatos] = useState({ empresa: '', cuit: '', contacto: '', email: '' })
+  const [datos, setDatos] = useState({ empresa: '', cuit: '', contacto: '', email: '', diasInicio: DIAS_INICIO })
   const [acepto, setAcepto] = useState(false)
 
   useEffect(() => { window.scrollTo(0, 0) }, [paso])
@@ -92,8 +92,15 @@ function PasoDatos({ datos, setDatos, seguir }) {
       {campo('empresa', 'Razón social de tu empresa', { autoComplete: 'organization' })}
       {campo('cuit', 'CUIT de tu empresa', { inputMode: 'numeric', placeholder: '30-12345678-9' })}
       {campo('contacto', 'Tu nombre', { autoComplete: 'name' })}
-      {campo('email', 'Tu email de trabajo', { type: 'email', autoComplete: 'email' })}
-      <p className="chico">Te copiamos en el primer y en el último email a cada cliente, y te mandamos el resumen diario a este email.</p>
+      {campo('email', 'Tu email de trabajo y para notificaciones de pago', { type: 'email', autoComplete: 'email' })}
+      <p className="chico">A este email te mandamos las notificaciones de pago (cuando un cliente avisa que pagó, para que lo confirmes, y nuestras facturas) y el resumen diario. También te copiamos en el primer y en el último email a cada cliente.</p>
+      <label className="campo" htmlFor="a-inicio">
+        <span>¿Cuándo empezamos a reclamar cada factura?</span>
+        <select id="a-inicio" value={datos.diasInicio} onChange={(e) => setDatos((d) => ({ ...d, diasInicio: Number(e.target.value) }))}>
+          {OPCIONES_INICIO.map((n) => <option key={n} value={n}>{textoInicio(n)}{n === DIAS_INICIO ? ' (recomendado)' : ''}</option>)}
+        </select>
+        <small>Te recomendamos {DIAS_INICIO} días: le da tiempo a tu cliente a acreditar una transferencia hecha el día del vencimiento. Lo podés cambiar después desde tu tablero.</small>
+      </label>
       <div className="acciones">
         <button className="boton lima" type="submit">Seguir</button>
       </div>
@@ -108,18 +115,24 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
   const ejFee = pesos(EJEMPLO_MONTO * COMISION)
   const pct = PCT
   const empresa = datos.empresa.trim() || 'tu empresa'
+  const inicio = textoInicio(datos.diasInicio ?? DIAS_INICIO)
   return (
     <div className="paso-demo">
       <h3><span className="paso-n">2</span> Condiciones</h3>
       <p className="borrador">Borrador – pendiente de revisión legal</p>
 
       <div className="caja-pago">
-        <b>Lo más importante: vos nos pagás el {pct}.</b>
+        <b>Lo más importante: pagás el {pct} solo sobre lo que recuperamos.</b>
         <p>
           Por cada factura que tu cliente pague dentro de los {VENTANA_DIAS} días desde nuestro primer mensaje,
-          {' '}{empresa} nos paga el {pct} de esa factura.
+          {' '}{empresa} nos paga el {pct} de esa factura. Si no se recupera, no pagás nada.
         </p>
         <p className="ejemplo-pago">Ejemplo: tu cliente paga una factura de {ej} → nos pagás {ejFee}.</p>
+        <p>
+          <b>Cada mes comparamos tu lista de facturas con la anterior.</b> Si una factura que reclamábamos deja de figurar,
+          dejamos de reclamarla y la consideramos pagada. Si salió de la lista por otro motivo (la anulaste o hiciste una
+          nota de crédito), avisanos dentro de los {DIAS_AVISO_BAJA} días hábiles y no te cobramos nada por ella.
+        </p>
         <p>
           <b>Y nos autorizás a contactar a tus clientes en nombre de {empresa}</b>, desde nuestros propios emails,
           WhatsApp y teléfonos.
@@ -128,7 +141,7 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
 
       <div className="condiciones">
         <h4>1. Qué hacemos</h4>
-        <p>Hacemos el seguimiento de las facturas vencidas que nos pasás: emails, WhatsApp y una llamada, en nombre de tu empresa y con tono cordial. Si tu cliente discute una factura, lo atiende una persona. No somos una agencia de cobranza de deudores en mora ni hacemos gestión judicial: trabajamos en las primeras semanas después del vencimiento. Si una factura no se cobra, decidís vos el próximo paso.</p>
+        <p>Hacemos el seguimiento de las facturas que nos pasás: emails, WhatsApp y una llamada, en nombre de tu empresa y con tono cordial. Nos podés pasar facturas vencidas y también facturas que todavía no vencieron: empezamos a reclamar cada una {inicio}, y ese plazo lo podés cambiar desde tu tablero. Si tu cliente discute una factura, lo atiende una persona. No somos una agencia de cobranza de deudores en mora ni hacemos gestión judicial: trabajamos en las primeras semanas después del vencimiento. Si una factura no se cobra, decidís vos el próximo paso.</p>
 
         <h4>2. Nos autorizás a contactar a tus clientes en tu nombre</h4>
         <p>
@@ -148,15 +161,25 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
 
         <h4>5. Cómo y cuándo te facturamos</h4>
         <p>
-          Una vez por mes nos mandás tu lista de facturas pendientes actualizada. La comparamos con la anterior: las
-          facturas que ya no figuran, o que marcás como pagadas, cuentan como cobradas. Te mandamos una factura por el {pct}
-          {' '}de esas facturas, con el detalle de cada una, y la pagás por transferencia dentro de los 10 días.
+          Una vez por mes nos mandás tu lista de facturas pendientes actualizada (también podés sumar facturas nuevas,
+          vencidas o por vencer). Con el control del punto 6 vemos qué facturas se cobraron. Te mandamos una factura por el
+          {' '}{pct} de esas facturas, con el detalle de cada una, y la pagás por transferencia dentro de los 10 días.
         </p>
 
         <h4>6. Control (auditoría)</h4>
         <p>
-          Podemos pedirte el comprobante de pago o el estado de cuenta de las facturas que gestionamos. Si una factura se
-          cobró dentro de los {VENTANA_DIAS} días y no figuraba como pagada, la comisión del {pct} se aplica igual.
+          Todos los meses comparamos la lista de facturas que nos mandás con la del mes anterior. Si una factura que
+          estábamos reclamando ya no figura en la lista nueva, dejamos de reclamarla y la consideramos pagada: si eso pasa
+          dentro de los {VENTANA_DIAS} días desde nuestro primer mensaje, se aplica la comisión del {pct} sobre esa factura.
+        </p>
+        <p>
+          Antes de facturarte te mandamos el detalle de esas facturas. Si alguna salió de la lista por otro motivo (por
+          ejemplo, la anulaste o hiciste una nota de crédito), avisanos por email dentro de los {DIAS_AVISO_BAJA} días
+          hábiles desde que recibís el detalle y no la facturamos. Si no nos avisás en ese plazo, la tomamos como pagada.
+        </p>
+        <p>
+          También podemos pedirte el comprobante de pago o el estado de cuenta de las facturas que gestionamos. Si una
+          factura se cobró dentro de los {VENTANA_DIAS} días y no figuraba como pagada, la comisión del {pct} se aplica igual.
         </p>
 
         <h4>7. Datos de tus clientes</h4>
@@ -179,8 +202,10 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
       <label className="acepto">
         <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
         <span>
-          Leí y acepto estas condiciones. Entiendo que <b>{empresa} tiene que pagar el {pct}</b> de cada factura que se pague
-          dentro de los {VENTANA_DIAS} días desde el primer mensaje. Ejemplo: por una factura de {ej}, pagamos {ejFee}.
+          Leí y acepto estas condiciones. Entiendo que <b>{empresa} tiene que pagar el {pct} solo sobre lo que se recupere</b>:
+          cada factura que se pague dentro de los {VENTANA_DIAS} días desde el primer mensaje. Ejemplo: por una factura de {ej}, pagamos {ejFee}.
+          {' '}Entiendo que <b>las facturas que dejen de figurar en mi lista mensual se consideran pagadas</b>, salvo que avise
+          dentro de los {DIAS_AVISO_BAJA} días hábiles que salieron por otro motivo.
           {' '}Y <b>autorizo al servicio a contactar a nuestros clientes en nombre de {empresa}</b>, desde los emails, WhatsApp y teléfonos del servicio.
         </span>
       </label>
@@ -197,23 +222,31 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
 
 function PasoFacturas({ datos, listo, terminar }) {
   const pct = PCT
+  const inicio = textoInicio(datos.diasInicio ?? DIAS_INICIO)
   return (
     <>
-      <h2 className="sub-alta">Subí tus facturas vencidas</h2>
-      <p className="chico">Excel o CSV. En modo demo se lee solo en tu navegador.</p>
-      <CargaFacturas idPaso="alta-entendimos" primerPaso={1} despues={({ validas, total, clientes }) => (
+      <h2 className="sub-alta">Subí tus facturas, vencidas o por vencer</h2>
+      <p className="chico">
+        Podés subir facturas vencidas y también las que vencen en las próximas semanas: si tenemos la fecha de vencimiento,
+        empezamos a reclamar cada una {inicio}. Excel o CSV. En modo demo se lee solo en tu navegador.
+      </p>
+      <CargaFacturas idPaso="alta-entendimos" primerPaso={1} despues={({ validas, total, clientes, vencidas, porVencer, sinFecha }) => (
         <div className="paso-demo listo" id="alta-listo">
           <h3><span className="paso-n">✓</span> Así arrancaría tu cuenta</h3>
           <ul className="linea-tiempo">
-            <li><b>Día 1</b> Primer email a {clientes} {clientes === 1 ? 'cliente' : 'clientes'}, con copia a {datos.email || 'tu email'}.</li>
+            <li><b>Vencidas</b> {vencidas.length} {vencidas.length === 1 ? 'factura arranca' : 'facturas arrancan'} ya vencida{vencidas.length === 1 ? '' : 's'}: el primer email sale cuando cada una cumple el plazo que elegiste ({inicio}). Si ya lo cumplió, sale al empezar.</li>
+            <li><b>Por vencer</b> {porVencer.length} {porVencer.length === 1 ? 'factura todavía no venció' : 'facturas todavía no vencieron'}: empezamos a reclamar cada una {inicio}.</li>
+            <li><b>Día 1</b> Primer email al cliente, con copia a {datos.email || 'tu email'}.</li>
             <li><b>Todos los días</b> Te mandamos un resumen: quién abrió, quién respondió, quién pagó.</li>
             <li><b>Día 7</b> WhatsApp a quienes todavía no pagaron.</li>
             <li><b>Día 20</b> Llamada a quienes siguen sin pagar.</li>
             <li><b>Cada mes</b> Comparamos tu lista de facturas y te facturamos el {pct} de lo cobrado.</li>
           </ul>
-          <div className="resumen">
-            <div><b>{validas.length}</b><span>facturas</span></div>
-            <div><b>{pesos(total)}</b><span>a cobrar</span></div>
+          {sinFecha > 0 && <p className="error">{sinFecha} {sinFecha === 1 ? 'factura no tiene' : 'facturas no tienen'} una fecha de vencimiento que entendamos (dd/mm/aaaa). Revisala{sinFecha === 1 ? '' : 's'} para que podamos reclamarla{sinFecha === 1 ? '' : 's'}.</p>}
+          <div className="resumen resumen4">
+            <div><b>{vencidas.length}</b><span>vencidas</span></div>
+            <div><b>{porVencer.length}</b><span>por vencer</span></div>
+            <div><b>{pesos(total)}</b><span>a cobrar ({validas.length} facturas, {clientes} {clientes === 1 ? 'cliente' : 'clientes'})</span></div>
             <div><b>{pesos(total * COMISION)}</b><span>nos pagarías si se cobra todo ({pct})</span></div>
           </div>
           {!listo ? (

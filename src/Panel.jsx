@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { COMISION, PCT, fecha, pesos } from './data.js'
+import { COMISION, DIAS_INICIO, OPCIONES_INICIO, PCT, fecha, pesos, textoInicio } from './data.js'
 import { EMPRESA_DEMO, ESTADOS, FACTURAS } from './panelDatos.js'
 
 // Panel del cliente en MODO DEMO.
@@ -106,6 +106,8 @@ function Tablero({ salir }) {
         <div><dt>Comisión {PCT}</dt><dd className="mono">{pesos(resumen.comision)}</dd><span>solo sobre lo cobrado</span></div>
         <div><dt>Tasa de cobro</dt><dd className="mono">{resumen.tasa}%</dd><span>de las facturas reclamadas</span></div>
       </dl>
+
+      <AjusteInicio />
 
       <div className="confirmar" id="para-confirmar">
         <h3>Para confirmar {informadas.length ? <span className="cuenta">{informadas.length}</span> : null}</h3>
@@ -223,6 +225,24 @@ function Comprobante({ c }) {
         ))}
       </ul>
       <p className="veredicto">{c.veredicto}</p>
+    </div>
+  )
+}
+
+// Ajuste: cuántos días después del vencimiento empezamos a reclamar. En la demo solo cambia esta página.
+function AjusteInicio() {
+  const [dias, setDias] = useState(DIAS_INICIO)
+  const [cambiado, setCambiado] = useState(false)
+  return (
+    <div className="ajuste" id="ajuste-inicio">
+      <label htmlFor="p-inicio">
+        <b>Cuándo empezamos a reclamar</b>
+        <span className="chico">Vale para cada factura, vencida o por vencer.</span>
+      </label>
+      <select id="p-inicio" value={dias} onChange={(e) => { setDias(Number(e.target.value)); setCambiado(true) }}>
+        {OPCIONES_INICIO.map((n) => <option key={n} value={n}>{textoInicio(n)}</option>)}
+      </select>
+      {cambiado && <p className="chico ok-ajuste" role="status">Listo: empezamos a reclamar {textoInicio(dias)}. (Demo: no se guarda.)</p>}
     </div>
   )
 }

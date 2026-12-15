@@ -3,6 +3,23 @@
 export const COMISION = 0.025 // 2,5% de lo recuperado, sin abono mensual
 export const PCT = '2,5%' // cómo se muestra la comisión en el texto
 export const VENTANA_DIAS = 60 // cuenta como recuperada si se paga dentro de 60 días del primer mensaje
+export const DIAS_AVISO_BAJA = 5 // días hábiles para avisar que una factura salió de la lista por otro motivo
+
+// Cuántos días después del vencimiento empezamos a reclamar (lo elige la empresa y lo puede cambiar en su tablero)
+export const DIAS_INICIO = 3
+export const OPCIONES_INICIO = [0, 1, 3, 5, 7, 10, 15]
+export const textoInicio = (n) => (Number(n) === 0 ? 'el mismo día del vencimiento' : n + (Number(n) === 1 ? ' día' : ' días') + ' después del vencimiento')
+
+// dd/mm/aaaa -> Date (medianoche local), o null si no se entiende
+export function aFecha(t) {
+  const m = String(t || '').trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/)
+  if (!m) return null
+  const a = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])
+  const d = new Date(a, Number(m[2]) - 1, Number(m[1]))
+  return d.getMonth() === Number(m[2]) - 1 ? d : null
+}
+
+export const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d }
 
 export const pesos = (n) =>
   new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(Math.round(n || 0))
@@ -35,6 +52,8 @@ export const EJEMPLO = [
   { cliente: 'Agroinsumos del Sur SRL', email: 'cuentas@agrosur.example', telefono: '+54 9 3462 55-0105', monto: 958000, factura: 'A-0001-00001270', vencimiento: '26/11/2026' },
   { cliente: 'Imprenta Pellegrini', email: 'imprenta@pellegrini.example', telefono: '+54 9 341 555-0103', monto: 212500, factura: 'B-0002-00000388', vencimiento: '05/12/2026' },
   { cliente: 'Ferretería Industrial Baigorria', email: 'compras@fibaigorria.example', telefono: '+54 9 341 555-0108', monto: 433000, factura: 'A-0001-00001222', vencimiento: '18/11/2026' },
+  { cliente: 'Aberturas Villa Gobernador SRL', email: 'pagos@aberturasvg.example', telefono: '+54 9 341 555-0109', monto: 690000, factura: 'A-0001-00001301', vencimiento: '22/12/2026' },
+  { cliente: 'Lácteos Soldini SA', email: 'proveedores@lsoldini.example', telefono: '+54 9 341 555-0110', monto: 1150000, factura: 'A-0001-00001312', vencimiento: '30/12/2026' },
 ]
 
 // La historia de éxito: del día 1 al día 20, cuando el cliente paga.
