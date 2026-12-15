@@ -116,7 +116,7 @@ Datos clave:
 - Cómo funciona: la empresa sube un Excel o CSV con sus facturas (vencidas o por vencer). El ciclo dura 60 días: del día 1 al 30, emails los primeros días, WhatsApp los días 7 y 14 y una llamada el día 20; del día 31 al 60, un recordatorio por semana y una segunda llamada cerca del día 45. Si no se cobra, la factura vuelve a la empresa con el historial. Empezamos 3 días después del vencimiento, o en el plazo que elija la empresa.
 - Precio: 2,5% de lo que se cobra dentro de los 60 días desde el primer mensaje sobre cada factura. Sin abono, sin costo de alta, sin permanencia. Hoy sin IVA adicional.
 - Lo que no somos: no somos una agencia de cobranza de deudores en mora ni un estudio jurídico. Somos el paso anterior a esas instancias.
-- Carga semanal: una vez por semana la empresa sube su lista de facturas abiertas. Las nuevas entran solas al ciclo y las que ya no figuran se toman como pagadas.
+- Carga de facturas: se recomienda subir la lista de facturas abiertas una vez por semana, pero la empresa puede subirla todas las veces que necesite. Las nuevas entran solas al ciclo y las que ya no figuran en la última lista se toman como pagadas.
 - Para empezar: una reunión de 15 minutos por videollamada${AGENDA_URL ? '. Se agenda en ' + AGENDA_URL : ''}.
 - Estado: el sitio está en etapa de piloto. Las empresas, montos y contactos que aparecen como ejemplo son ficticios.
 

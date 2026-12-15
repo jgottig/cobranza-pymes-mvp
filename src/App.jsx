@@ -214,7 +214,7 @@ function Tablero() {
           <h2 className="titulo">Hacele el seguimiento desde un tablero</h2>
           <p className="sub">Ves cada factura con su estado y qué le dijimos a cada cliente. Cuando un cliente avisa que pagó, lo confirmás vos con un toque, porque la plata entra a tu cuenta.</p>
           <ul className="tablero-lista">
-            <li>Cada lunes subís tu lista de facturas abiertas: las nuevas entran solas y las que ya no están las damos por pagadas.</li>
+            <li>Subís tu lista de facturas abiertas una vez por semana (te lo recomendamos los lunes) o todas las veces que necesites: las nuevas entran solas y las que ya no están las damos por pagadas.</li>
             <li>Estado de cada factura, al día.</li>
             <li>Historial de emails, WhatsApp y llamadas.</li>
             <li>Pagos para confirmar y comprobantes.</li>

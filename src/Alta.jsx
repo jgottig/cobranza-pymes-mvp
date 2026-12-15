@@ -31,7 +31,7 @@ export const textoAceptacion = (empresa) =>
   `Entiendo que ${empresa} tiene que pagar el ${PCT} (+ IVA si corresponde) solo sobre lo que se recupere: ` +
   `cada factura que se pague dentro de los ${VENTANA_DIAS} días desde el primer mensaje. ` +
   `Ejemplo: por una factura de ${pesos(EJEMPLO_MONTO)}, pagamos ${pesos(EJEMPLO_MONTO * COMISION)}. ` +
-  `Entiendo que las facturas que dejen de figurar en mi lista semanal se consideran pagadas, salvo que avise ` +
+  `Entiendo que las facturas que dejen de figurar en la última lista que subo se consideran pagadas, salvo que avise ` +
   `dentro de los ${DIAS_AVISO_BAJA} días hábiles que salieron por otro motivo. ` +
   `Y autorizo al servicio a contactar a nuestros clientes en nombre de ${empresa}, desde los emails, WhatsApp y teléfonos del servicio.`
 
@@ -186,14 +186,14 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
 
         <h4>5. Cómo y cuándo te facturamos</h4>
         <p>
-          Una vez por semana subís tu lista de facturas abiertas (las nuevas, vencidas o por vencer, entran solas al
-          ciclo). Con el control del punto 6 vemos qué facturas se cobraron. Una vez por mes te mandamos una factura por el
+          Subís tu lista de facturas abiertas cuando quieras (te recomendamos una vez por semana); las nuevas, vencidas o por vencer, entran solas al
+          ciclo. Con el control del punto 6 vemos qué facturas se cobraron. Una vez por mes te mandamos una factura por el
           {' '}{pct} de esas facturas, con el detalle de cada una, y la pagás por transferencia dentro de los 10 días.
         </p>
 
         <h4>6. Control (auditoría)</h4>
         <p>
-          Cada semana comparamos la lista de facturas que subís con la anterior. Si una factura que
+          Cada vez que subís tu lista de facturas, la comparamos con la anterior. Si una factura que
           estábamos reclamando ya no figura en la lista nueva, dejamos de reclamarla y la consideramos pagada: si eso pasa
           dentro de los {VENTANA_DIAS} días desde nuestro primer mensaje, se aplica la comisión del {pct} sobre esa factura.
         </p>
@@ -233,7 +233,7 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
         <span>
           Leí y acepto estas condiciones y los Términos y Condiciones completos. Entiendo que <b>{empresa} tiene que pagar el {pct} (+ IVA si corresponde) solo sobre lo que se recupere</b>:
           cada factura que se pague dentro de los {VENTANA_DIAS} días desde el primer mensaje. Ejemplo: por una factura de {ej}, pagamos {ejFee}.
-          {' '}Entiendo que <b>las facturas que dejen de figurar en mi lista semanal se consideran pagadas</b>, salvo que avise
+          {' '}Entiendo que <b>las facturas que dejen de figurar en la última lista que subo se consideran pagadas</b>, salvo que avise
           dentro de los {DIAS_AVISO_BAJA} días hábiles que salieron por otro motivo.
           {' '}Y <b>autorizo al servicio a contactar a nuestros clientes en nombre de {empresa}</b>, desde los emails, WhatsApp y teléfonos del servicio.
         </span>
@@ -270,7 +270,7 @@ function PasoFacturas({ datos, real, aceptadoEn, listo, terminar }) {
             <li><b>Días 7 y 14</b> WhatsApp a quienes todavía no pagaron.</li>
             <li><b>Día 20</b> Llamada a quienes siguen sin pagar.</li>
             <li><b>Días 31 a 60</b> Un recordatorio por semana y una segunda llamada cerca del día 45.</li>
-            <li><b>Cada lunes</b> Subís tu lista de facturas abiertas: las nuevas entran solas y las que ya no están se toman como pagadas.</li>
+            <li><b>Cada lunes (sugerido)</b> Subís tu lista de facturas abiertas, o cuando lo necesites: las nuevas entran solas y las que ya no están se toman como pagadas.</li>
             <li><b>Cada mes</b> Te facturamos el {pct} de lo cobrado.</li>
           </ul>
           {sinFecha > 0 && <p className="error">{sinFecha} {sinFecha === 1 ? 'factura no tiene' : 'facturas no tienen'} una fecha de vencimiento que entendamos (dd/mm/aaaa). Revisala{sinFecha === 1 ? '' : 's'} para que podamos reclamarla{sinFecha === 1 ? '' : 's'}.</p>}

@@ -18,7 +18,7 @@ export const DESCRIPCION =
 
 export const TITULO_TYC = 'Términos y Condiciones | cobranzapyme'
 export const DESCRIPCION_TYC =
-  'Condiciones del servicio de cobranzapyme: qué hacemos, la comisión del 2,5% sobre lo recuperado, ciclo de 60 días, lista semanal de facturas, datos y baja.'
+  'Condiciones del servicio de cobranzapyme: qué hacemos, la comisión del 2,5% sobre lo recuperado, ciclo de 60 días, carga de tu lista de facturas, datos y baja.'
 
 // Títulos de pestaña de las otras vistas
 export const TITULOS = {
@@ -41,7 +41,7 @@ export const FAQ = [
   ['¿Puedo subir facturas que todavía no vencieron?',
     'Sí. Empezamos a reclamar cada factura la cantidad de días después del vencimiento que elijas (3 días si no elegís otra cosa), y lo podés cambiar desde tu tablero.'],
   ['¿Cada cuánto subo mis facturas?',
-    'Una vez por semana, por ejemplo los lunes, subís la lista de facturas abiertas que ya tenés en tu sistema, en Excel o CSV. Las facturas nuevas entran solas al ciclo y las que ya no figuran las tomamos como pagadas y dejamos de reclamarlas. También podés confirmar un pago desde tu tablero cuando quieras.'],
+    'Te recomendamos subirla una vez por semana, por ejemplo los lunes, pero podés subirla todas las veces que necesites. Cada vez subís la lista completa de facturas abiertas que tenés en tu sistema, en Excel o CSV. Las facturas nuevas entran solas al ciclo y las que ya no figuran en la última lista las tomamos como pagadas y dejamos de reclamarlas. También podés confirmar un pago desde tu tablero cuando quieras.'],
   ['¿Qué pasa si una factura no se cobra en 60 días?',
     'Dejamos de reclamarla y vuelve a tu empresa con todo el historial de mensajes, para que decidas el próximo paso. Por esa factura no nos pagás nada.'],
   ['¿Son una agencia de cobranza de deudores en mora?',

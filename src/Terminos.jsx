@@ -57,8 +57,8 @@ export default function Terminos() {
       <>No hay abono mensual, costo de alta ni permanencia mínima.</>,
       <>Hoy estamos inscriptos en el Monotributo: te emitimos factura C y no sumamos IVA a la comisión. Si pasamos a ser responsables inscriptos en IVA, desde ese momento el IVA se suma al {PCT} y se detalla en nuestra factura. Te avisamos ese cambio por email con al menos 30 días de anticipación.</>,
     ]],
-    ['Lista semanal y control (auditoría)', [
-      <>Una vez por semana (por ejemplo, los lunes) subís a tu tablero la lista de facturas abiertas que tenés en tu sistema, vencidas o por vencer. Cada factura que aparece por primera vez entra sola al ciclo. La comparamos con la lista anterior: si una factura que estábamos reclamando ya no figura, dejamos de reclamarla y la consideramos pagada.</>,
+    ['Lista de facturas y control (auditoría)', [
+      <>Subís a tu tablero la lista de facturas abiertas que tenés en tu sistema, vencidas o por vencer. Te recomendamos hacerlo una vez por semana (por ejemplo, los lunes), pero podés subirla todas las veces que necesites. Cada factura que aparece por primera vez entra sola al ciclo. Cada lista nueva la comparamos con la anterior: si una factura que estábamos reclamando ya no figura, dejamos de reclamarla y la consideramos pagada.</>,
       <>También podés confirmar un pago en cualquier momento desde tu tablero, por ejemplo cuando un Deudor te avisa que pagó o manda un comprobante. En ese caso dejamos de reclamar esa factura en el momento.</>,
       <>Una vez por mes, antes de facturarte, te mandamos por email el detalle de esas facturas. Tenés <b>{DIAS_AVISO_BAJA} días hábiles</b> desde que lo recibís para avisarnos si alguna salió de la lista por otro motivo (por ejemplo, la anulaste o hiciste una nota de crédito), con el comprobante. Esas facturas no se cobran.</>,
       <>Si no nos avisás en ese plazo, el detalle se toma como aceptado y facturamos la comisión. Después de ese plazo solo revisamos un caso si nos mandás una nota de crédito o una anulación emitida antes de que la factura saliera de la lista; si corresponde, te acreditamos la comisión en la factura siguiente.</>,
