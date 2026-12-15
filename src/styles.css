@@ -495,3 +495,4 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .mini-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--borde)}
 .ml-c{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:560px){.mini-kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mini-kpis div:last-child{grid-column:1/-1}.mini-lista li{grid-template-columns:minmax(0,1fr) auto}.mini-lista .estado{grid-column:1/-1;justify-self:start}}
+@media(min-width:821px){.ruta::before{right:calc((100% - 54px)/4 - 22px)}}
