@@ -46,6 +46,7 @@ export default function App() {
       <Cabecera />
       <main>
         <Hero />
+        <Antes />
         <Control />
         <Comparacion />
         <Demo />
@@ -99,6 +100,7 @@ function Hero() {
     <section className="hero" id="top">
       <div className="ancho hero-in">
         <div>
+          <p className="kicker antes">Antes de la mora y de la vía legal</p>
           <h1>Gestionamos el cobro de tus facturas vencidas. <em>Pagás 3% solo si cobrás.</em></h1>
           <p className="lead">
             Subís tu Excel y hacemos el seguimiento en tu nombre: emails, WhatsApp y una llamada. Tu cliente te paga directo a vos: la plata nunca pasa por nosotros.
@@ -150,6 +152,35 @@ function FacturaHero() {
 }
 
 /* ---------------- Control y tono ---------------- */
+
+function Antes() {
+  const etapas = [
+    { cuando: 'Primeras semanas después del vencimiento', quien: 'Nosotros', que: 'Recordatorios amables por email, WhatsApp y una llamada, en nombre de tu empresa. La relación con tu cliente queda intacta.', aca: true },
+    { cuando: 'Si la deuda sigue', quien: 'Cobranza de deudores en mora', que: 'Agencias que reclaman deudas atrasadas. Tono más duro y más tensión con tu cliente.' },
+    { cuando: 'Último recurso', quien: 'Vía legal', que: 'Carta documento, abogados y juicio. Más tiempo y más costo.' },
+  ]
+  return (
+    <section className="sec" id="antes">
+      <div className="ancho">
+        <h2 className="titulo">Llegamos antes de que la deuda se complique</h2>
+        <p className="sub">
+          No somos una agencia de cobranza de deudores en mora ni un estudio jurídico. Somos un reclamo automático y cordial en los primeros días después del vencimiento, para que tus facturas no lleguen a esas instancias.
+        </p>
+        <ol className="etapas">
+          {etapas.map((e) => (
+            <li key={e.quien} className={e.aca ? 'aca' : ''}>
+              {e.aca && <span className="etiqueta-aca">Acá estamos</span>}
+              <small>{e.cuando}</small>
+              <b>{e.quien}</b>
+              <p>{e.que}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="chico">Si una factura no se cobra en nuestro ciclo, tenés todo el historial de mensajes y decidís vos el próximo paso.</p>
+      </div>
+    </section>
+  )
+}
 
 function Control() {
   const items = [

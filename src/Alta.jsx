@@ -128,7 +128,7 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
 
       <div className="condiciones">
         <h4>1. Qué hacemos</h4>
-        <p>Hacemos el seguimiento de las facturas vencidas que nos pasás: emails, WhatsApp y una llamada, en nombre de tu empresa y con tono cordial. Si tu cliente discute una factura, lo atiende una persona.</p>
+        <p>Hacemos el seguimiento de las facturas vencidas que nos pasás: emails, WhatsApp y una llamada, en nombre de tu empresa y con tono cordial. Si tu cliente discute una factura, lo atiende una persona. No somos una agencia de cobranza de deudores en mora ni hacemos gestión judicial: trabajamos en las primeras semanas después del vencimiento. Si una factura no se cobra, decidís vos el próximo paso.</p>
 
         <h4>2. Nos autorizás a contactar a tus clientes en tu nombre</h4>
         <p>
