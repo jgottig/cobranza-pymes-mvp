@@ -72,7 +72,7 @@ function Pie({ raiz = '' }) {
     <footer className="pie">
       <div className="ancho">
         <b className="logo">cobranza<span>pyme</span></b>
-        <p>Los ejemplos del sitio usan empresas, montos y contactos ficticios. Medimos el uso del sitio con Microsoft Clarity, sin grabar los datos de tus facturas ni de tu cuenta (más detalle en los términos). <a href={raiz + '#panel'}>Ver un panel de ejemplo</a> · <a href={raiz ? raiz + 'terminos/' : '#terminos'}>Términos y condiciones</a>.</p>
+        <p>Los ejemplos del sitio usan empresas, montos y contactos ficticios. Medimos el uso del sitio con Microsoft Clarity, sin grabar los datos de tus facturas ni de tu cuenta (más detalle en los términos). <a href={raiz + '#panel'}>Ingreso de clientes</a> · <a href={raiz ? raiz + 'terminos/' : '#terminos'}>Términos y condiciones</a>.</p>
       </div>
     </footer>
   )
@@ -220,7 +220,7 @@ function Tablero() {
             <li>Historial de emails, WhatsApp y llamadas.</li>
             <li>Pagos para confirmar y comprobantes.</li>
           </ul>
-          <a className="boton negro-b" href="#panel">Ver un tablero de ejemplo</a>
+          <a className="boton negro-b" {...linkAgenda}>Agendá 15 min y te lo mostramos</a>
         </div>
         <div className="mini-tablero" aria-label="Vista previa del tablero, con datos de ejemplo">
           <span className="etiqueta">Ejemplo</span>

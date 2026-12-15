@@ -1,9 +1,9 @@
-// Datos de muestra del panel "test-admin". TODO es inventado: empresas, personas,
+// Datos de muestra de la cuenta de ejemplo (usuario "test"). TODO es inventado: empresas, personas,
 // CUIT, cuentas y montos. No sale de ninguna base real.
 
 export const EMPRESA_DEMO = {
   nombre: 'Metalmecánica Los Aromos SA',
-  usuario: 'test-admin',
+  usuario: 'test',
   cbuFinal: '4821', // últimos 4 dígitos de una cuenta inventada
 }
 
@@ -89,9 +89,15 @@ export const FACTURAS = [
     historia: [[-22, 'Email 1: aviso de factura pendiente'], [-21, 'Email 2: reenvío de la factura'], [-19, 'Email 3: datos para transferir'], [-18, 'Email 4: pedido de fecha'], [-15, 'WhatsApp: recordatorio'], [-8, 'WhatsApp: segundo recordatorio']],
   },
   {
-    id: 'f9', cliente: 'Cerámicas Pujato SRL', factura: 'A-0003-00002139', monto: 389000, venc: -9, inicio: null,
+    id: 'f9', cliente: 'Cerámicas Pujato SRL', factura: 'A-0003-00002139', monto: 389000, venc: -2, inicio: null, empieza: 1,
     estado: 'pendiente',
     ultima: 'Empieza mañana con el email 1.',
+    historia: [],
+  },
+  {
+    id: 'f12', cliente: 'Aberturas Roldán SRL', factura: 'B-0004-00000744', monto: 540000, venc: -1, inicio: null, empieza: 2,
+    estado: 'pendiente',
+    ultima: 'Empieza en 2 días con el email 1.',
     historia: [],
   },
   {

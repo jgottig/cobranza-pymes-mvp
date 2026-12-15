@@ -150,7 +150,7 @@ Datos clave:
 
 ## Páginas
 
-- [Inicio](${SITE}): qué hacemos, cuánto se paga, simulador con tu Excel y tablero de ejemplo.
+- [Inicio](${SITE}): qué hacemos, cuánto se paga, simulador con tu Excel e ingreso al panel de clientes.
 - [Términos y Condiciones](${URL_TYC}): condiciones completas del servicio (borrador pendiente de revisión legal).
 
 ## Preguntas frecuentes

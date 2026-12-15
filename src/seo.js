@@ -29,7 +29,7 @@ export const TITULOS = {
   inicio: TITULO,
   terminos: TITULO_TYC,
   alta: 'Creá tu cuenta | cobranzapyme',
-  panel: 'Tablero de ejemplo | cobranzapyme',
+  panel: 'Panel de clientes | cobranzapyme',
 }
 
 // Preguntas frecuentes: se muestran en la página y van igual en los datos estructurados (FAQPage) y en llms.txt
