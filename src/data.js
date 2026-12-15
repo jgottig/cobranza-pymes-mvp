@@ -38,7 +38,7 @@ export const CAMPOS = [
     alias: ['email', 'e-mail', 'mail', 'correo', 'correo electronico', 'email contacto'] },
   { id: 'telefono', nombre: 'Teléfono', obligatorio: true, que: 'Celular para WhatsApp y llamadas', ej: '+54 9 341 555-0102',
     alias: ['telefono', 'tel', 'celular', 'whatsapp', 'movil', 'telefono contacto'] },
-  { id: 'monto', nombre: 'Monto', obligatorio: true, que: 'Importe pendiente en pesos', ej: '1320000',
+  { id: 'monto', nombre: 'Monto', obligatorio: true, que: 'Importe pendiente en pesos', ej: '1420000',
     alias: ['monto', 'importe', 'total', 'saldo', 'deuda', 'importe pendiente'] },
   { id: 'factura', nombre: 'Factura', obligatorio: true, que: 'Número de factura o comprobante', ej: 'A-0001-00001251',
     alias: ['factura', 'nro factura', 'numero factura', 'n factura', 'comprobante', 'numero', 'nro'] },
@@ -47,7 +47,7 @@ export const CAMPOS = [
 ]
 
 export const EJEMPLO = [
-  { cliente: 'Metalúrgica Funes SA', email: 'pagos@metfunes.example', telefono: '+54 9 341 555-0102', monto: 1320000, factura: 'A-0001-00001251', vencimiento: '02/11/2026' },
+  { cliente: 'Metalúrgica Funes SA', email: 'pagos@metfunes.example', telefono: '+54 9 341 555-0102', monto: 1420000, factura: 'A-0001-00001251', vencimiento: '02/11/2026' },
   { cliente: 'Distribuidora Los Álamos SRL', email: 'administracion@losalamos.example', telefono: '+54 9 341 555-0101', monto: 845000, factura: 'A-0001-00001234', vencimiento: '15/10/2026' },
   { cliente: 'Constructora Oroño SA', email: 'tesoreria@corono.example', telefono: '+54 9 341 555-0104', monto: 2480000, factura: 'A-0001-00001198', vencimiento: '08/09/2026' },
   { cliente: 'Agroinsumos del Sur SRL', email: 'cuentas@agrosur.example', telefono: '+54 9 3462 55-0105', monto: 958000, factura: 'A-0001-00001270', vencimiento: '26/11/2026' },

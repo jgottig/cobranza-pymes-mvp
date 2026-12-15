@@ -137,7 +137,7 @@ function FacturaHero() {
         <span>FACTURA A-0001-00001251</span>
         <span>Metalúrgica Funes SA</span>
       </div>
-      <div className="fac-monto">{pesos(1320000)}</div>
+      <div className="fac-monto">{pesos(1420000)}</div>
       <div className="sellos">
         <span className="sello rojo">Vencida hace 14 días</span>
         <span className="sello lima-s">Pagada el día 12</span>
