@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { COMISION, DIAS_AVISO_BAJA, DIAS_INICIO, OPCIONES_INICIO, PCT, VENTANA_DIAS, opcionInicio, pesos, textoInicio } from './data.js'
 import { CargaFacturas } from './Carga.jsx'
+import { CLAVE_CARGA_PENDIENTE, TERMINOS_VERSION, cuentasReales, leer, registrar, subirFacturas } from './supabase.js'
 
 // Alta sin hablar con nadie: datos, condiciones y Excel.
-// MODO DEMO: no hay backend. Nada de lo que se escribe se guarda ni se envía.
+// MODO DEMO (lo que ve el público): no se guarda ni se envía nada.
+// CUENTAS REALES (con ?real=1, ver supabase.js): crea el usuario, la empresa y la aceptación de los
+// Términos en Supabase y sube las facturas.
 
 const PASOS = ['Tus datos', 'Condiciones', 'Tus facturas', 'Listo']
 const EJEMPLO_MONTO = 1000000
@@ -22,7 +25,24 @@ export function cuitValido(v) {
 
 const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim())
 
-function AvisoDemo() {
+// Texto exacto que queda guardado como aceptado (mismo contenido que la casilla de las condiciones)
+export const textoAceptacion = (empresa) =>
+  `Leí y acepto estas condiciones y los Términos y Condiciones completos (versión ${TERMINOS_VERSION}). ` +
+  `Entiendo que ${empresa} tiene que pagar el ${PCT} (+ IVA si corresponde) solo sobre lo que se recupere: ` +
+  `cada factura que se pague dentro de los ${VENTANA_DIAS} días desde el primer mensaje. ` +
+  `Ejemplo: por una factura de ${pesos(EJEMPLO_MONTO)}, pagamos ${pesos(EJEMPLO_MONTO * COMISION)}. ` +
+  `Entiendo que las facturas que dejen de figurar en mi lista mensual se consideran pagadas, salvo que avise ` +
+  `dentro de los ${DIAS_AVISO_BAJA} días hábiles que salieron por otro motivo. ` +
+  `Y autorizo al servicio a contactar a nuestros clientes en nombre de ${empresa}, desde los emails, WhatsApp y teléfonos del servicio.`
+
+function AvisoDemo({ real }) {
+  if (real) {
+    return (
+      <p className="aviso-demo" role="note">
+        <b>Cuenta real (prueba piloto).</b> Al terminar creamos tu cuenta y guardamos tus datos y facturas. Todavía no enviamos mensajes a tus clientes.
+      </p>
+    )
+  }
   return (
     <p className="aviso-demo" role="note">
       <b>Modo demo.</b> Todavía no creamos cuentas: lo que escribas queda solo en esta página y no se guarda ni se envía.
@@ -44,8 +64,11 @@ function Progreso({ paso }) {
 
 export default function Alta() {
   const [paso, setPaso] = useState(0)
-  const [datos, setDatos] = useState({ empresa: '', cuit: '', contacto: '', email: '', diasInicio: DIAS_INICIO })
-  const [acepto, setAcepto] = useState(false)
+  const [real] = useState(() => cuentasReales())
+  const [datos, setDatos] = useState({ empresa: '', cuit: '', contacto: '', email: '', clave: '', diasInicio: DIAS_INICIO })
+  const [acepto, setAceptoSolo] = useState(false)
+  const [aceptadoEn, setAceptadoEn] = useState(null)
+  const setAcepto = (v) => { setAceptoSolo(v); setAceptadoEn(v ? new Date().toISOString() : null) }
 
   useEffect(() => { window.scrollTo(0, 0) }, [paso])
 
@@ -54,14 +77,14 @@ export default function Alta() {
       <div className="ancho angosto">
         <h1 className="titulo">Empezá ahora</h1>
         <p className="sub">Sin llamadas: cargás tus datos, aceptás las condiciones y subís tu Excel.</p>
-        <AvisoDemo />
+        <AvisoDemo real={real} />
         <Progreso paso={paso} />
-        {paso === 0 && <PasoDatos datos={datos} setDatos={setDatos} seguir={() => setPaso(1)} />}
+        {paso === 0 && <PasoDatos datos={datos} setDatos={setDatos} real={real} seguir={() => setPaso(1)} />}
         {paso === 1 && (
           <PasoCondiciones datos={datos} acepto={acepto} setAcepto={setAcepto}
             volver={() => setPaso(0)} seguir={() => setPaso(2)} />
         )}
-        {paso >= 2 && <PasoFacturas datos={datos} listo={paso === 3} terminar={() => setPaso(3)} />}
+        {paso >= 2 && <PasoFacturas datos={datos} real={real} aceptadoEn={aceptadoEn} listo={paso === 3} terminar={() => setPaso(3)} />}
       </div>
     </section>
   )
@@ -69,7 +92,7 @@ export default function Alta() {
 
 /* ---------------- 1. Datos ---------------- */
 
-function PasoDatos({ datos, setDatos, seguir }) {
+function PasoDatos({ datos, setDatos, real, seguir }) {
   const [intentado, setIntentado] = useState(false)
   const set = (k) => (e) => setDatos((d) => ({ ...d, [k]: e.target.value }))
   const errores = {
@@ -77,6 +100,7 @@ function PasoDatos({ datos, setDatos, seguir }) {
     cuit: !cuitValido(datos.cuit) && 'Revisá el CUIT: son 11 números.',
     contacto: !datos.contacto.trim() && 'Escribí tu nombre.',
     email: !emailValido(datos.email) && 'Revisá el email.',
+    clave: real && datos.clave.length < 8 && 'Usá al menos 8 caracteres.',
   }
   const ok = !Object.values(errores).some(Boolean)
   const campo = (k, label, props = {}) => (
@@ -93,6 +117,7 @@ function PasoDatos({ datos, setDatos, seguir }) {
       {campo('cuit', 'CUIT de tu empresa', { inputMode: 'numeric', placeholder: '30-12345678-9' })}
       {campo('contacto', 'Tu nombre', { autoComplete: 'name' })}
       {campo('email', 'Tu email de trabajo y para notificaciones de pago', { type: 'email', autoComplete: 'email' })}
+      {real && campo('clave', 'Elegí una contraseña para entrar a tu panel', { type: 'password', autoComplete: 'new-password', minLength: 8 })}
       <p className="chico">A este email te mandamos las notificaciones de pago (cuando un cliente avisa que pagó, para que lo confirmes, y nuestras facturas) y el resumen diario. También te copiamos en el primer y en el último email a cada cliente.</p>
       <label className="campo" htmlFor="a-inicio">
         <span>¿Cuándo empezamos a reclamar cada factura, contando desde su vencimiento?</span>
@@ -224,7 +249,7 @@ function PasoCondiciones({ datos, acepto, setAcepto, volver, seguir }) {
 
 /* ---------------- 3 y 4. Facturas y resumen ---------------- */
 
-function PasoFacturas({ datos, listo, terminar }) {
+function PasoFacturas({ datos, real, aceptadoEn, listo, terminar }) {
   const pct = PCT
   const inicio = textoInicio(datos.diasInicio ?? DIAS_INICIO)
   return (
@@ -232,9 +257,9 @@ function PasoFacturas({ datos, listo, terminar }) {
       <h2 className="sub-alta">Subí tus facturas, vencidas o por vencer</h2>
       <p className="chico">
         Podés subir facturas vencidas y también las que vencen en las próximas semanas: si tenemos la fecha de vencimiento,
-        empezamos a reclamar cada una {inicio}. Excel o CSV. En modo demo se lee solo en tu navegador.
+        empezamos a reclamar cada una {inicio}. Excel o CSV.{real ? '' : ' En modo demo se lee solo en tu navegador.'}
       </p>
-      <CargaFacturas idPaso="alta-entendimos" primerPaso={1} despues={({ validas, total, clientes, vencidas, porVencer, sinFecha }) => (
+      <CargaFacturas idPaso="alta-entendimos" primerPaso={1} despues={({ validas, total, clientes, vencidas, porVencer, sinFecha, archivo }) => (
         <div className="paso-demo listo" id="alta-listo">
           <h3><span className="paso-n">✓</span> Así arrancaría tu cuenta</h3>
           <ul className="linea-tiempo">
@@ -253,7 +278,9 @@ function PasoFacturas({ datos, listo, terminar }) {
             <div><b>{pesos(total)}</b><span>a cobrar ({validas.length} facturas, {clientes} {clientes === 1 ? 'cliente' : 'clientes'})</span></div>
             <div><b>{pesos(total * COMISION)}</b><span>nos pagarías si se cobra todo ({pct})</span></div>
           </div>
-          {!listo ? (
+          {real ? (
+            <CrearCuenta datos={datos} aceptadoEn={aceptadoEn} facturas={validas} archivo={archivo} />
+          ) : !listo ? (
             <div className="acciones">
               <button className="boton lima" onClick={terminar}>Empezar la gestión</button>
             </div>
@@ -267,5 +294,80 @@ function PasoFacturas({ datos, listo, terminar }) {
         </div>
       )} />
     </>
+  )
+}
+
+/* ---------------- Cuenta real: crear usuario, empresa y subir facturas ---------------- */
+
+function mensajeAlta(e) {
+  const m = String(e?.message || '')
+  if (e?.estado === 429 || /rate limit/i.test(m)) return 'Hubo muchos intentos seguidos. Probá de nuevo en unos minutos.'
+  if (/already registered|already exists/i.test(m)) return 'Ya hay una cuenta con ese email. Entrá desde el panel.'
+  if (/password/i.test(m)) return 'La contraseña no sirve: usá al menos 8 caracteres, con letras y números.'
+  if (/database error/i.test(m)) return 'No pudimos crear la cuenta. Revisá el CUIT: puede que esa empresa ya tenga una cuenta. Si sigue pasando, escribinos.'
+  return m || 'No pudimos crear la cuenta. Probá de nuevo.'
+}
+
+function CrearCuenta({ datos, aceptadoEn, facturas, archivo }) {
+  const [estado, setEstado] = useState({ fase: 'listo' })
+
+  const crear = async () => {
+    setEstado({ fase: 'creando' })
+    const empresa = datos.empresa.trim()
+    try {
+      const { sesion, yaExistia } = await registrar({
+        email: datos.email,
+        clave: datos.clave,
+        alta: {
+          razon_social: empresa,
+          cuit: datos.cuit.replace(/\D/g, ''),
+          contacto_nombre: datos.contacto.trim(),
+          email_notificaciones: datos.email.trim(),
+          dias_inicio: Number(datos.diasInicio ?? DIAS_INICIO),
+          terminos_version: TERMINOS_VERSION,
+          aceptado_en_cliente: aceptadoEn || new Date().toISOString(),
+          texto_aceptado: textoAceptacion(empresa),
+        },
+      })
+      if (yaExistia) { setEstado({ fase: 'error', msj: 'Ya hay una cuenta con ese email. Entrá desde el panel.' }); return }
+      if (!sesion) {
+        // Falta confirmar el email: guardamos las facturas en este navegador y se suben al entrar al panel.
+        localStorage.setItem(CLAVE_CARGA_PENDIENTE, JSON.stringify({ archivo, facturas }))
+        setEstado({ fase: 'confirmar' })
+        return
+      }
+      const [emp] = await leer('empresas?select=id&limit=1')
+      const r = await subirFacturas(emp.id, facturas, { archivo })
+      setEstado({ fase: 'hecho', r })
+    } catch (e) {
+      setEstado({ fase: 'error', msj: mensajeAlta(e) })
+    }
+  }
+
+  if (estado.fase === 'confirmar') {
+    return (
+      <div className="fin-alta" role="status">
+        <b>Te mandamos un email a {datos.email.trim()}.</b>
+        <p>Tocá el link para confirmar tu cuenta. Después entrás a tu panel y ahí subimos tus {facturas.length} facturas.</p>
+      </div>
+    )
+  }
+  if (estado.fase === 'hecho') {
+    const { nuevas, actualizadas, con_error: conError } = estado.r || {}
+    return (
+      <div className="fin-alta" role="status">
+        <b>Listo: tu cuenta está creada.</b>
+        <p>Guardamos {nuevas + actualizadas} {nuevas + actualizadas === 1 ? 'factura' : 'facturas'}{conError ? ` y ${conError} ${conError === 1 ? 'fila tiene' : 'filas tienen'} datos incompletos` : ''}. Todavía no enviamos mensajes a tus clientes.</p>
+        <a className="boton lima" href="#panel">Ir a mi panel</a>
+      </div>
+    )
+  }
+  return (
+    <div className="acciones">
+      <button className="boton lima" onClick={crear} disabled={estado.fase === 'creando'}>
+        {estado.fase === 'creando' ? 'Creando tu cuenta…' : 'Crear mi cuenta y subir las facturas'}
+      </button>
+      {estado.fase === 'error' && <p className="error" role="alert">{estado.msj}</p>}
+    </div>
   )
 }

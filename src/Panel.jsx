@@ -1,10 +1,14 @@
-import React, { useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { COMISION, DIAS_INICIO, OPCIONES_INICIO, PCT, fecha, opcionInicio, pesos, textoInicio } from './data.js'
 import { EMPRESA_DEMO, ESTADOS, FACTURAS } from './panelDatos.js'
+import TableroReal, { IngresoReal } from './PanelReal.jsx'
+import { cuentasReales, haySesion, salir as cerrarSesion } from './supabase.js'
 
 // Panel del cliente en MODO DEMO.
 // No hay backend ni usuarios reales: "Entrar al tablero" solo cambia lo que se ve en esta página.
 // No hay contraseña, no se guarda nada y al recargar vuelve al inicio.
+// Con cuentas reales prendidas (ver supabase.js) aparece además el ingreso con email y contraseña,
+// que abre el panel con datos de Supabase (PanelReal.jsx). La demo sigue igual.
 
 const PAUSA_HORAS = 72
 const dia = (d) => {
@@ -24,16 +28,21 @@ function AvisoMuestra() {
 
 export default function Panel() {
   const [adentro, setAdentro] = useState(false)
+  const [real] = useState(() => cuentasReales())
+  const [conSesion, setConSesion] = useState(() => haySesion())
+  const salirReal = useCallback(() => { cerrarSesion(); setConSesion(false) }, [])
   return (
     <section className="sec panel" id="panel">
       <div className="ancho">
-        {adentro ? <Tablero salir={() => setAdentro(false)} /> : <Ingreso entrar={() => setAdentro(true)} />}
+        {conSesion ? <TableroReal salir={salirReal} />
+          : adentro ? <Tablero salir={() => setAdentro(false)} />
+          : <Ingreso entrar={() => setAdentro(true)} real={real} alEntrarReal={() => setConSesion(true)} />}
       </div>
     </section>
   )
 }
 
-function Ingreso({ entrar }) {
+function Ingreso({ entrar, real, alEntrarReal }) {
   return (
     <div className="ingreso">
       <p className="kicker">Panel de clientes</p>
@@ -42,6 +51,7 @@ function Ingreso({ entrar }) {
       <AvisoMuestra />
       <button type="button" className="boton lima" onClick={entrar}>Entrar al tablero</button>
       <p className="chico">Es una cuenta de ejemplo para mostrar el panel: no pide contraseña y no se guarda nada.</p>
+      {real && <IngresoReal alEntrar={alEntrarReal} />}
     </div>
   )
 }

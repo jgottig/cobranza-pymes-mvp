@@ -174,7 +174,7 @@ export function CargaFacturas({ despues, idPaso = 'entendimos', primerPaso = 1 }
         </div>
       )}
 
-      {lista && despues({ validas, total, clientes, vencidas, porVencer, sinFecha, vuelta, paso: n(3) })}
+      {lista && despues({ validas, total, clientes, vencidas, porVencer, sinFecha, vuelta, archivo, paso: n(3) })}
     </>
   )
 }
