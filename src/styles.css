@@ -525,3 +525,8 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .faq summary::after{content:"+";flex:none;font-size:24px;line-height:1;color:var(--azul)}
 .faq details[open] summary::after{content:"–"}
 .faq details p{margin:0;padding:0 20px 18px;color:var(--sub)}
+
+/* Un solo botón abajo en el celular: agendar la reunión */
+.barra-movil{grid-template-columns:1fr !important}
+.barra-movil a:first-child{border-inline-end:0 !important}
+.agenda-pronto{margin-top:14px;color:var(--tinta)}

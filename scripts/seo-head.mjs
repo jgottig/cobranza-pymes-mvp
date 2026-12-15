@@ -35,7 +35,7 @@ function grafo(pagina) {
       description: 'Hacemos el seguimiento de las facturas vencidas o por vencer de tu pyme, en nombre de tu empresa y con tono cordial: emails los primeros días, WhatsApp los días 7 y 14 y una llamada el día 20. Tu cliente te paga directo a vos.',
       provider: { '@id': SITE + '#org' }, areaServed: ARGENTINA, availableLanguage: 'es',
       audience: { '@type': 'BusinessAudience', audienceType: 'Pymes, comercios y profesionales que le venden a otras empresas' },
-      offers: { '@type': 'Offer', url: SITE + '#empezar', priceCurrency: 'ARS',
+      offers: { '@type': 'Offer', url: SITE + '#agenda', priceCurrency: 'ARS',
         description: 'Sin abono mensual, sin costo de alta y sin permanencia. Comisión del 2,5% solo sobre lo que se cobra.',
         priceSpecification: { '@type': 'PriceSpecification', name: 'Comisión por éxito',
           description: '2,5% de cada importe que el cliente pague dentro de los 60 días desde el primer mensaje sobre esa factura. Hoy sin IVA adicional.' } } },
@@ -116,7 +116,7 @@ Datos clave:
 - Cómo funciona: la empresa sube un Excel o CSV con sus facturas (vencidas o por vencer). Mandamos emails los primeros días, WhatsApp los días 7 y 14 y hacemos una llamada el día 20. Empezamos 3 días después del vencimiento, o en el plazo que elija la empresa.
 - Precio: 2,5% de lo que se cobra dentro de los 60 días desde el primer mensaje sobre cada factura. Sin abono, sin costo de alta, sin permanencia. Hoy sin IVA adicional.
 - Lo que no somos: no somos una agencia de cobranza de deudores en mora ni un estudio jurídico. Llegamos antes de la mora y de la vía legal.
-- Alta: online, sin llamadas. También se puede agendar una demo de 15 minutos.
+- Para empezar: una reunión de 15 minutos por videollamada.
 - Estado: el sitio está en etapa de piloto. Las empresas, montos y contactos que aparecen como ejemplo son ficticios.
 
 ## Páginas

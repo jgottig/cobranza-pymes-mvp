@@ -3,6 +3,13 @@
 // Sin import.meta ni dependencias: lo usan también vite.config.js y scripts/prerender.mjs (Node).
 
 export const SITE_URL = 'https://jgottig.github.io/cobranza-pymes-mvp/'
+
+// Link de la página de reservas para la reunión de 15 minutos (por ejemplo, Google Calendar).
+// Mientras esté vacío, todos los botones de "Agendá 15 minutos" llevan a la sección #agenda de la portada.
+export const AGENDA_URL = ''
+export const linkAgenda = AGENDA_URL
+  ? { href: AGENDA_URL, target: '_blank', rel: 'noopener noreferrer' }
+  : { href: '#agenda' }
 export const NOMBRE = 'cobranzapyme'
 
 export const TITULO = 'Cobranza de facturas vencidas para pymes | cobranzapyme'
@@ -30,7 +37,7 @@ export const FAQ = [
   ['¿La plata pasa por ustedes?',
     'No. Tu cliente te paga directo a tu cuenta, como siempre. Nosotros solo hacemos el reclamo.'],
   ['¿Qué necesito para empezar?',
-    'Un Excel o CSV con una fila por factura: cliente, email, teléfono, monto, número de factura y vencimiento. Creás tu cuenta online, aceptás las condiciones y empezamos, sin llamadas.'],
+    'Coordinamos una reunión de 15 minutos por videollamada. Solo necesitás tu lista de facturas en Excel o CSV, con una fila por factura: cliente, email, teléfono, monto, número de factura y vencimiento.'],
   ['¿Puedo subir facturas que todavía no vencieron?',
     'Sí. Empezamos a reclamar cada factura la cantidad de días después del vencimiento que elijas (3 días si no elegís otra cosa), y lo podés cambiar desde tu tablero.'],
   ['¿Son una agencia de cobranza de deudores en mora?',

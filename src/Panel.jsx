@@ -3,6 +3,7 @@ import { COMISION, DIAS_INICIO, OPCIONES_INICIO, PCT, fecha, opcionInicio, pesos
 import { EMPRESA_DEMO, ESTADOS, FACTURAS } from './panelDatos.js'
 import TableroReal, { IngresoReal } from './PanelReal.jsx'
 import { cuentasReales, haySesion, salir as cerrarSesion } from './supabase.js'
+import { linkAgenda } from './seo.js'
 
 // Panel del cliente en MODO DEMO.
 // No hay backend ni usuarios reales: "Entrar al tablero" solo cambia lo que se ve en esta página.
@@ -99,12 +100,12 @@ function Tablero({ salir }) {
     <div className="tablero">
       <div className="tab-cab">
         <div>
-          <p className="kicker">Panel · test-admin</p>
+          <p className="kicker">Panel · cuenta de ejemplo</p>
           <h1 className="tab-nombre">{EMPRESA_DEMO.nombre}</h1>
           <p className="chico">Empresa ficticia de ejemplo · hoy {fecha(dia(0))}</p>
         </div>
         <div className="tab-acc">
-          <button type="button" className="boton linea-n" onClick={() => { setFacturas(FACTURAS.map((f) => ({ ...f, historia: [...f.historia] }))); setFiltro('todas'); setAbierta(null) }}>Reiniciar demo</button>
+          <button type="button" className="boton linea-n" onClick={() => { setFacturas(FACTURAS.map((f) => ({ ...f, historia: [...f.historia] }))); setFiltro('todas'); setAbierta(null) }}>Reiniciar ejemplo</button>
           <button type="button" className="boton negro-b" onClick={salir}>Salir</button>
         </div>
       </div>
@@ -180,10 +181,9 @@ function Tablero({ salir }) {
 
       <div className="fin-alta">
         <h3>¿Querés esto para tus facturas?</h3>
-        <p>Subís tu Excel y empezamos. Pagás {PCT} solo de lo que cobres.</p>
+        <p>Lo vemos en una reunión de 15 minutos con tus facturas. Pagás {PCT} solo de lo que cobres.</p>
         <div className="acciones">
-          <a className="boton lima" href="#empezar">Empezá ahora</a>
-          <a className="boton linea-n" href="#agenda">Agendá 15 minutos</a>
+          <a className="boton lima" {...linkAgenda}>Agendá 15 minutos</a>
         </div>
       </div>
     </div>
@@ -252,7 +252,7 @@ function AjusteInicio() {
       <select id="p-inicio" value={dias} onChange={(e) => { setDias(Number(e.target.value)); setCambiado(true) }}>
         {OPCIONES_INICIO.map((n) => <option key={n} value={n}>{opcionInicio(n)}{n === DIAS_INICIO ? ' (recomendado)' : ''}</option>)}
       </select>
-      {cambiado && <p className="chico ok-ajuste" role="status">Listo: empezamos a reclamar {textoInicio(dias)}. (Demo: no se guarda.)</p>}
+      {cambiado && <p className="chico ok-ajuste" role="status">Listo: empezamos a reclamar {textoInicio(dias)}. (En la cuenta de ejemplo no se guarda.)</p>}
     </div>
   )
 }

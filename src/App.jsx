@@ -4,15 +4,12 @@ import { CargaFacturas } from './Carga.jsx'
 import Alta from './Alta.jsx'
 import Panel from './Panel.jsx'
 import Terminos from './Terminos.jsx'
-import { FAQ, TITULOS } from './seo.js'
+import { AGENDA_URL, FAQ, TITULOS, linkAgenda } from './seo.js'
 
 const BASE = import.meta.env.BASE_URL
 
-// TODO: poner acá el link de la página de reservas de Google Calendar (agenda de citas de 15 minutos).
-// Mientras esté vacío, el botón muestra un aviso y no lleva a ningún lado.
-const AGENDA_URL = ''
-
 const VISTAS = { '#empezar': 'alta', '#panel': 'panel', '#terminos': 'terminos' }
+// El alta (#empezar) sigue en el código pero no tiene links: primero coordinamos una reunión.
 // pagina: 'terminos' cuando se abre la URL propia de los Términos (/terminos/)
 const vistaActual = (pagina) => (typeof window !== 'undefined' && VISTAS[window.location.hash]) || pagina || 'inicio'
 
@@ -56,15 +53,14 @@ export default function App({ pagina }) {
         <Antes />
         <Control />
         <Comparacion />
-        <Demo />
+        <Simulador />
         <Tablero />
         <Preguntas />
         <Agenda />
       </main>
       <Pie />
       <nav className="barra-movil" aria-label="Accesos rápidos">
-        <a href="#empezar">Empezá ahora</a>
-        <a href="#agenda">Agendá 15 min</a>
+        <a {...linkAgenda}>Agendá una reunión de 15 min</a>
       </nav>
     </>
   )
@@ -75,7 +71,7 @@ function Pie() {
     <footer className="pie">
       <div className="ancho">
         <b className="logo">cobranza<span>pyme</span></b>
-        <p>Sitio de demostración. Empresas, montos y contactos ficticios: no se envía ningún mensaje real. <a href="#panel">Ver un panel de ejemplo</a> · <a href="#terminos">Términos y condiciones</a>.</p>
+        <p>Los ejemplos de esta página usan empresas, montos y contactos ficticios. <a href="#panel">Ver un panel de ejemplo</a> · <a href="#terminos">Términos y condiciones</a>.</p>
       </div>
     </footer>
   )
@@ -91,10 +87,10 @@ function Cabecera({ volver, inicio = '#top' }) {
         ) : (
         <nav className="menu">
           <a href="#comparacion">Cuánto pagás</a>
-          <a href="#demo">Demo</a>
-          <a href="#agenda">Agendá 15 min</a>
+          <a href="#simulador">Simulador</a>
+          <a href="#preguntas">Preguntas</a>
           <a className="ingresar" href="#panel">Ingresar</a>
-          <a className="cta-mini" href="#empezar">Empezá ahora</a>
+          <a className="cta-mini" {...linkAgenda}>Agendá 15 min</a>
         </nav>
         )}
       </div>
@@ -115,10 +111,10 @@ function Hero() {
             Subís tu Excel y hacemos el seguimiento en tu nombre: emails, WhatsApp y una llamada. Tu cliente te paga directo a vos: la plata nunca pasa por nosotros.
           </p>
           <div className="acciones">
-            <a className="boton lima" href="#empezar">Empezá ahora</a>
-            <a className="boton linea-b" href="#agenda">Agendá 15 minutos</a>
+            <a className="boton lima" {...linkAgenda}>Agendá 15 minutos</a>
+            <a className="boton linea-b" href="#simulador">Simulá con tu Excel</a>
           </div>
-          <p className="garantias">Sin abono · Sin permanencia · <a href="#demo">o probá la demo primero</a></p>
+          <p className="garantias">Sin abono · Sin permanencia · Sin costo de alta</p>
         </div>
         <FacturaHero />
       </div>
@@ -315,16 +311,16 @@ function Comparacion() {
   )
 }
 
-/* ---------------- Demo ---------------- */
+/* ---------------- Simulador con tu Excel ---------------- */
 
-function Demo() {
+function Simulador() {
   const [empresa, setEmpresa] = useState('Tu Empresa SRL')
   const [elegida, setElegida] = useState(0)
   const [vuelta, setVuelta] = useState(0)
   return (
-    <section className="sec demo" id="demo">
+    <section className="sec demo" id="simulador">
       <div className="ancho">
-        <h2 className="titulo">Probá con tu Excel</h2>
+        <h2 className="titulo">Simulá con tu Excel</h2>
         <p className="sub">Se lee solo en tu navegador: no se guarda ni se envía a ningún lado.</p>
         <CargaFacturas despues={({ validas, vuelta: carga, paso }) => (
           <div className="paso-demo">
@@ -432,7 +428,7 @@ function Simulacion({ f, empresa }) {
         <div className="fin-sim">
           <p className="chico">Simulación: no se envió ningún email, WhatsApp ni llamada.</p>
           <p><b>¿Lo vemos con tus facturas reales?</b></p>
-          <a className="boton negro-b" href="#agenda">Agendá 15 minutos</a>
+          <a className="boton negro-b" {...linkAgenda}>Agendá 15 minutos</a>
         </div>
       )}
     </div>
@@ -462,13 +458,12 @@ function Preguntas() {
 /* ---------------- Agendar una reunión ---------------- */
 
 function Agenda() {
-  const [aviso, setAviso] = useState(false)
   return (
     <section className="sec lima-sec" id="agenda">
       <div className="ancho agenda">
         <div>
-          <h2 className="titulo">Agendá una demo de 15 minutos</h2>
-          <p className="sub">Elegís un horario libre y lo vemos por videollamada.</p>
+          <h2 className="titulo">Coordinemos una reunión de 15 minutos</h2>
+          <p className="sub">Por videollamada, con tus facturas reales.</p>
           <ol className="puntos">
             <li>Leemos tu Excel en el momento.</li>
             <li>Te mostramos los mensajes que recibiría cada cliente.</li>
@@ -482,10 +477,8 @@ function Agenda() {
           {AGENDA_URL ? (
             <a className="boton negro-b" href={AGENDA_URL} target="_blank" rel="noopener noreferrer">Elegir horario</a>
           ) : (
-            <button className="boton negro-b" onClick={() => setAviso(true)}>Elegir horario</button>
+            <p className="chico agenda-pronto">Estamos abriendo la agenda: muy pronto vas a poder elegir el horario acá.</p>
           )}
-          {aviso && <p className="chico" role="status">Muy pronto vas a poder elegir el horario acá.</p>}
-          <a className="boton lima" href="#empezar">O empezá ahora, sin llamadas</a>
         </div>
       </div>
     </section>

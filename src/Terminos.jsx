@@ -128,7 +128,7 @@ export default function Terminos() {
           </section>
         ))}
       </div>
-      <p className="chico fin-tyc">Última actualización: borrador del 15/12/2026. <a href="#empezar">Ir al alta</a></p>
+      <p className="chico fin-tyc">Última actualización: borrador del 15/12/2026.</p>
       </div>
     </section>
   )
