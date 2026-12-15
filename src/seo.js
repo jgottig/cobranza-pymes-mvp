@@ -2,7 +2,7 @@
 // Para pasar a otro dominio, cambiá SITE_URL acá (con la barra final) o compilá con la variable SITE_URL.
 // Sin import.meta ni dependencias: lo usan también vite.config.js y scripts/prerender.mjs (Node).
 
-export const SITE_URL = 'https://jgottig.github.io/cobranza-pymes-mvp/'
+export const SITE_URL = 'https://cobranzapyme.com.ar/'
 
 // Link de la página de reservas para la reunión de 15 minutos (por ejemplo, Google Calendar).
 // Mientras esté vacío, todos los botones de "Agendá 15 minutos" llevan a la sección #agenda de la portada.
