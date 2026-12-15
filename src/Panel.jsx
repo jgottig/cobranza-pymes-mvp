@@ -160,7 +160,7 @@ function Tablero({ salir }) {
         </div>
       </div>
 
-      <div className="cifras">
+      <div className="p-cifras">
         <button type="button" className={`cifra${cifra === 'cobrar' ? ' activa' : ''}`} aria-expanded={cifra === 'cobrar'} onClick={() => verCifra('cobrar')}>
           <span className="cf-t">Por cobrar</span>
           <b className="cf-n">{pesos(r.aCobrar)}</b>

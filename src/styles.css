@@ -544,7 +544,7 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .login .boton{justify-self:start;margin:4px 0 0}
 .login .error{margin:0}
 .simple .tab-cab{margin-bottom:22px}
-.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.p-cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}
 .cifra{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:18px;background:var(--papel);border:1px solid var(--borde);border-radius:var(--r);box-shadow:var(--sombra)}
 .cifra:hover{border-color:#b9c0d6}
 .cifra:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
@@ -574,4 +574,4 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .ajustes{margin:0 0 28px}
 .ajustes summary{cursor:pointer;font:700 16px var(--disp);padding:8px 0}
 .ajustes .ajuste{margin:10px 0 0}
-@media(max-width:700px){.cifras{grid-template-columns:minmax(0,1fr);gap:10px}.cifra{padding:14px 16px}}
+@media(max-width:700px){.p-cifras{grid-template-columns:minmax(0,1fr);gap:10px}.cifra{padding:14px 16px}}
