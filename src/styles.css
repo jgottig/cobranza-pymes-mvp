@@ -407,8 +407,8 @@ h1,h2,h3{letter-spacing:-.025em}
 .ben{border-color:var(--borde);border-width:0 1px 1px 0}
 .grilla3 .ben+.ben{border-inline-start:0}
 .etapas li+li,.resumen div+div,.kpis>div+div,.progreso li+li{border-color:var(--borde);border-width:0 0 0 1px}
-@media(max-width:820px){.etapas li+li,.kpis>div:nth-child(n+3){border-width:1px 0 0}}
-@media(max-width:560px){.resumen div+div,.progreso li:nth-child(n+3){border-width:1px 0 0}}
+@media(max-width:820px){.etapas li+li{border-width:1px 0 0}.kpis>div:nth-child(n+3){border-top:1px solid var(--borde)}.kpis>div:nth-child(3){border-inline-start:0}.kpis>div:nth-child(4){border-inline-start:1px solid var(--borde)}}
+@media(max-width:560px){.resumen div+div{border-width:1px 0 0}.progreso li:nth-child(n+3){border-top:1px solid var(--borde)}.progreso li:nth-child(4){border-inline-start:1px solid var(--borde)}}
 .calc-in{border-color:var(--borde);border-width:0 1px 0 0}
 @media(max-width:860px){.calc-in{border-width:0 0 1px}}
 .etapas li.aca{background:linear-gradient(135deg,#f3fdd2,#e4f9a8)}
