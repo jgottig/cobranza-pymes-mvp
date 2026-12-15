@@ -21,9 +21,10 @@ export default function Terminos() {
       <>Podés guardar o imprimir esta página cuando quieras.</>,
     ]],
     ['Qué hacemos', [
-      <>Hacemos el seguimiento de las facturas que nos pasás, vencidas o por vencer: emails los primeros días, WhatsApp los días 7 y 14 y una llamada el día 20, en nombre de tu empresa y con tono cordial. Empezamos a reclamar cada factura {textoInicio(DIAS_INICIO)} (o en el plazo que elijas en tu tablero).</>,
+      <>Hacemos el seguimiento de las facturas que nos pasás, vencidas o por vencer, en nombre de tu empresa y con tono cordial, durante un ciclo de {VENTANA_DIAS} días corridos desde nuestro primer mensaje sobre cada factura. Empezamos a reclamar cada factura {textoInicio(DIAS_INICIO)} (o en el plazo que elijas en tu tablero).</>,
+      <>El ciclo tiene dos tramos. Del día 1 al 30: emails los primeros días, WhatsApp los días 7 y 14 y una llamada el día 20. Del día 31 al 60: un recordatorio por semana, más firme pero igual de cordial, y una segunda llamada cerca del día 45.</>,
       <>Nosotros definimos el texto, el canal y el horario de cada mensaje dentro de esa secuencia. Podés pedirnos ver los modelos de mensaje y sugerir cambios, y los aplicamos si son razonables y respetan la cláusula 7.</>,
-      <>No somos un estudio jurídico ni una agencia de cobranza de deudores en mora: no hacemos intimaciones formales, no iniciamos acciones judiciales y no damos asesoramiento legal ni contable. Cuando una factura no se cobra, decidís vos el próximo paso.</>,
+      <>No somos un estudio jurídico ni una agencia de cobranza de deudores en mora: no hacemos intimaciones formales, no iniciamos acciones judiciales y no damos asesoramiento legal ni contable. Si una factura no se cobra dentro del ciclo, dejamos de reclamarla y vuelve a tu empresa con todo el historial de mensajes: decidís vos el próximo paso.</>,
       <>Nuestra obligación es de medios: hacemos los contactos con diligencia, pero no garantizamos que tus clientes paguen, ni un porcentaje de cobro ni un plazo.</>,
     ]],
     ['Nos autorizás a contactar a tus clientes en tu nombre', [
@@ -38,12 +39,15 @@ export default function Terminos() {
       <>Que las facturas que nos pasás son reales, están emitidas conforme a la ley, el monto es el que corresponde y el Deudor efectivamente te lo debe.</>,
       <>Que no las cediste ni las vendiste a un banco, una financiera o un fideicomiso (por ejemplo, por factoring o descuento), y que no están en juicio, en mediación ni reclamadas por otra agencia. Si eso cambia, nos avisás y la sacás de la lista.</>,
       <>Que tenés derecho a compartirnos los datos de contacto de tus Deudores y a que los usemos para este fin, conforme a la Ley 25.326 de Protección de Datos Personales.</>,
+      <>Que los emails y teléfonos de tus Deudores son los que ellos te dieron en su relación comercial con vos (por ejemplo, el contacto de pagos o de administración), y no datos de terceros.</>,
       <>Que los datos que cargás (montos, fechas, emails, teléfonos) son correctos y los mantenés actualizados.</>,
       <>Si algo de esto no es cierto y por eso un Deudor o un tercero nos reclama, vos te hacés cargo de ese reclamo y de los gastos razonables que nos genere, incluidos honorarios de abogados.</>,
     ]],
     ['Cómo tratamos a tus clientes', [
-      <>Contactamos a tus Deudores con trato digno y respetuoso: sin amenazas, sin mensajes que puedan avergonzarlos y sin hablar de la deuda con terceros.</>,
-      <>Solo escribimos o llamamos de lunes a viernes de 9 a 20 h, salvo que el Deudor nos pida otro horario. Si un Deudor nos pide no ser contactado por un canal, dejamos de usarlo y te avisamos.</>,
+      <>Contactamos a tus Deudores con trato digno y respetuoso: sin amenazas, sin mensajes que puedan avergonzarlos o intimidarlos y sin nada que tenga apariencia de reclamo judicial (no usamos sellos, formatos ni términos de expedientes, ni mencionamos embargos o juicios).</>,
+      <>En cada mensaje decimos en nombre de qué empresa escribimos y que lo hacemos como su servicio de seguimiento de cobranzas, e indicamos la factura, el monto, el vencimiento y cómo pagarle a tu empresa.</>,
+      <>Solo usamos los datos de contacto que nos pasás para cada Deudor. No hablamos de la deuda con terceros (familiares, vecinos, empleadores u otras empresas) y no publicamos ni difundimos listas de deudores.</>,
+      <>Solo escribimos o llamamos de lunes a viernes de 9 a 20 h, nunca en feriados nacionales, salvo que el Deudor nos pida otro horario. No repetimos mensajes ni llamadas el mismo día para presionar. Si un Deudor nos pide no ser contactado por un canal, dejamos de usarlo y te avisamos.</>,
       <>Si un Deudor discute una factura, pausamos el reclamo de esa factura y te lo informamos para que lo resuelvas vos.</>,
     ]],
     ['Nuestra comisión', [
@@ -53,11 +57,12 @@ export default function Terminos() {
       <>No hay abono mensual, costo de alta ni permanencia mínima.</>,
       <>Hoy estamos inscriptos en el Monotributo: te emitimos factura C y no sumamos IVA a la comisión. Si pasamos a ser responsables inscriptos en IVA, desde ese momento el IVA se suma al {PCT} y se detalla en nuestra factura. Te avisamos ese cambio por email con al menos 30 días de anticipación.</>,
     ]],
-    ['Control mensual (auditoría)', [
-      <>Una vez por mes nos mandás tu lista actualizada de facturas pendientes. La comparamos con la del mes anterior. Si una factura que estábamos reclamando ya no figura, dejamos de reclamarla y la consideramos pagada.</>,
-      <>Antes de facturarte te mandamos por email el detalle de esas facturas. Tenés <b>{DIAS_AVISO_BAJA} días hábiles</b> desde que lo recibís para avisarnos si alguna salió de la lista por otro motivo (por ejemplo, la anulaste o hiciste una nota de crédito), con el comprobante. Esas facturas no se cobran.</>,
+    ['Lista semanal y control (auditoría)', [
+      <>Una vez por semana (por ejemplo, los lunes) subís a tu tablero la lista de facturas abiertas que tenés en tu sistema, vencidas o por vencer. Cada factura que aparece por primera vez entra sola al ciclo. La comparamos con la lista anterior: si una factura que estábamos reclamando ya no figura, dejamos de reclamarla y la consideramos pagada.</>,
+      <>También podés confirmar un pago en cualquier momento desde tu tablero, por ejemplo cuando un Deudor te avisa que pagó o manda un comprobante. En ese caso dejamos de reclamar esa factura en el momento.</>,
+      <>Una vez por mes, antes de facturarte, te mandamos por email el detalle de esas facturas. Tenés <b>{DIAS_AVISO_BAJA} días hábiles</b> desde que lo recibís para avisarnos si alguna salió de la lista por otro motivo (por ejemplo, la anulaste o hiciste una nota de crédito), con el comprobante. Esas facturas no se cobran.</>,
       <>Si no nos avisás en ese plazo, el detalle se toma como aceptado y facturamos la comisión. Después de ese plazo solo revisamos un caso si nos mandás una nota de crédito o una anulación emitida antes de que la factura saliera de la lista; si corresponde, te acreditamos la comisión en la factura siguiente.</>,
-      <>Si no nos mandás la lista del mes, podemos pedírtela por email. Si pasan {DIAS_AVISO_BAJA} días hábiles sin respuesta, tomamos como pagadas las facturas cuyo Deudor nos haya informado el pago o enviado un comprobante, y pausamos el resto hasta tener la lista.</>,
+      <>Si pasan dos semanas sin una lista nueva, te la pedimos por email. Si pasan {DIAS_AVISO_BAJA} días hábiles sin respuesta, tomamos como pagadas las facturas cuyo Deudor nos haya informado el pago o enviado un comprobante, y pausamos el resto hasta tener la lista.</>,
       <>También podemos pedirte, con un aviso razonable, el comprobante de pago o el estado de cuenta de las facturas que gestionamos. Si una factura se cobró dentro del plazo y no figuraba como pagada, la comisión se aplica igual.</>,
     ]],
     ['Facturación y pago', [
@@ -68,8 +73,11 @@ export default function Terminos() {
     ]],
     ['Tus datos y los de tus clientes', [
       <>Vos sos el responsable de la base de datos de tus Deudores. Nosotros tratamos esos datos por cuenta tuya, solo para prestar el Servicio, conforme al artículo 25 de la Ley 25.326.</>,
+      <>Como responsable, te corresponde informar a tus Deudores que usás sus datos para gestionar el cobro y atender sus pedidos de acceso, rectificación o supresión. Si un Deudor nos hace uno de esos pedidos a nosotros, te lo pasamos dentro de los 5 días hábiles y te ayudamos a responderlo.</>,
+      <>No informamos deudas a bases de antecedentes financieros ni a la Central de Deudores del Banco Central.</>,
       <>Aplicamos medidas de seguridad razonables, no vendemos ni compartimos los datos con terceros, salvo con los proveedores que necesitamos para enviar mensajes (email, WhatsApp, telefonía, alojamiento), que tienen obligaciones de confidencialidad.</>,
       <>Cuando te das de baja, borramos los datos de tus Deudores dentro de los 30 días, salvo lo que la ley nos obligue a guardar o lo que necesitemos para facturar comisiones pendientes o para defendernos ante un reclamo.</>,
+      <>La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</>,
       <>Podemos usar información agregada y anonimizada (por ejemplo, tasas de cobro por rubro), que no permite identificarte ni identificar a tus Deudores, para mejorar el Servicio.</>,
     ]],
     ['Registro de contactos', [
@@ -91,7 +99,7 @@ export default function Terminos() {
     ['Duración y baja', [
       <>El contrato dura por tiempo indeterminado. Te das de baja cuando quieras, sin costo y sin permanencia, avisándonos por email. Dejamos de mandar mensajes ese mismo día hábil.</>,
       <>Nosotros podemos terminar el contrato con un aviso de 30 días. También podemos terminarlo de inmediato, avisándote por email, si no pagás después de la suspensión, si nos diste datos falsos, si nos pasás facturas que no son reales o están cedidas, o si usás el Servicio para algo ilegal.</>,
-      <>Después de la baja, la comisión sigue valiendo para las facturas que se paguen dentro de los {VENTANA_DIAS} días desde mensajes que ya enviamos, y el control mensual de la cláusula 9 se hace una última vez sobre esas facturas.</>,
+      <>Después de la baja, la comisión sigue valiendo para las facturas que se paguen dentro de los {VENTANA_DIAS} días desde mensajes que ya enviamos, y el control de la cláusula 9 se hace una última vez sobre esas facturas.</>,
     ]],
     ['Cambios en estos Términos', [
       <>Podemos cambiar estos Términos avisándote por email con al menos {DIAS_CAMBIOS} días de anticipación. Si no estás de acuerdo, podés darte de baja antes de que el cambio entre en vigencia, sin costo.</>,

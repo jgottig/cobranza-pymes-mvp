@@ -161,7 +161,7 @@ function FacturaHero() {
 function Antes() {
   const etapas = [
     { quien: 'Factura vencida', que: 'Tu cliente no te pagó en la fecha.', tipo: 'inicio' },
-    { quien: 'Nosotros', que: 'Recordatorios cordiales por email, WhatsApp y una llamada, en nombre de tu empresa. La relación con tu cliente queda intacta.', tipo: 'aca' },
+    { quien: 'Nosotros', que: 'Durante 60 días: recordatorios cordiales por email, WhatsApp y llamada, en nombre de tu empresa. La relación con tu cliente queda intacta.', tipo: 'aca' },
     { quien: 'Cobranza de deudores en mora', que: 'Agencias que reclaman deudas atrasadas. Tono más duro y más tensión con tu cliente.' },
     { quien: 'Vía legal', que: 'Carta documento, abogados y juicio. Más tiempo y más costo.' },
   ]
@@ -170,7 +170,7 @@ function Antes() {
       <div className="ancho">
         <h2 className="titulo">Llegamos antes de que la deuda se complique</h2>
         <p className="sub">
-          No somos una agencia de cobranza de deudores en mora ni un estudio jurídico. Automatizamos tu reclamo de manera cordial vía E-Mail y WhatsApp en los primeros días después del vencimiento, para que tus facturas no lleguen a esas instancias.
+          No somos una agencia de cobranza de deudores en mora ni un estudio jurídico. Automatizamos tu reclamo de manera cordial vía E-Mail y WhatsApp desde los primeros días después del vencimiento, para que tus facturas no lleguen a esas instancias.
         </p>
         <ol className="ruta" aria-label="El camino de una factura vencida">
           {etapas.map((e, i) => (
@@ -184,7 +184,17 @@ function Antes() {
             </li>
           ))}
         </ol>
-        <p className="chico">Si una factura no se cobra en nuestro ciclo, tenés todo el historial de mensajes y decidís vos el próximo paso.</p>
+        <div className="ciclo" aria-label="El ciclo de 60 días">
+          <div>
+            <b>Días 1 a 30</b>
+            <p>Emails los primeros días, WhatsApp los días 7 y 14 y una llamada el día 20.</p>
+          </div>
+          <div>
+            <b>Días 31 a 60</b>
+            <p>Un recordatorio por semana, más firme pero igual de cordial, y una segunda llamada cerca del día 45.</p>
+          </div>
+        </div>
+        <p className="chico">Si una factura no se cobra en esos 60 días, vuelve a tu empresa con todo el historial de mensajes y decidís vos el próximo paso.</p>
       </div>
     </section>
   )
@@ -204,6 +214,7 @@ function Tablero() {
           <h2 className="titulo">Hacele el seguimiento desde un tablero</h2>
           <p className="sub">Ves cada factura con su estado y qué le dijimos a cada cliente. Cuando un cliente avisa que pagó, lo confirmás vos con un toque, porque la plata entra a tu cuenta.</p>
           <ul className="tablero-lista">
+            <li>Cada lunes subís tu lista de facturas abiertas: las nuevas entran solas y las que ya no están las damos por pagadas.</li>
             <li>Estado de cada factura, al día.</li>
             <li>Historial de emails, WhatsApp y llamadas.</li>
             <li>Pagos para confirmar y comprobantes.</li>

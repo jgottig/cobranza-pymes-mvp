@@ -8,7 +8,7 @@ export const SUPABASE_URL = 'https://adbiwoseirazgysoamqr.supabase.co'
 const CLAVE_PUBLICA = 'sb_publishable_1j-LtBhS1vAQLAFIYVVlhQ_muV9Qztv'
 
 // Versión de los Términos que se acepta en el alta. Tiene que existir y estar vigente en la tabla terminos_versiones.
-export const TERMINOS_VERSION = 'borrador-2026-12-15'
+export const TERMINOS_VERSION = 'borrador-2026-12-15b'
 
 const hayVentana = typeof window !== 'undefined'
 const CLAVE_SESION = 'cobranza.sesion'

@@ -18,7 +18,7 @@ export const DESCRIPCION =
 
 export const TITULO_TYC = 'Términos y Condiciones | cobranzapyme'
 export const DESCRIPCION_TYC =
-  'Condiciones del servicio de cobranzapyme: qué hacemos, la comisión del 2,5% sobre lo recuperado, control mensual, datos y baja.'
+  'Condiciones del servicio de cobranzapyme: qué hacemos, la comisión del 2,5% sobre lo recuperado, ciclo de 60 días, lista semanal de facturas, datos y baja.'
 
 // Títulos de pestaña de las otras vistas
 export const TITULOS = {
@@ -31,7 +31,7 @@ export const TITULOS = {
 // Preguntas frecuentes: se muestran en la página y van igual en los datos estructurados (FAQPage) y en llms.txt
 export const FAQ = [
   ['¿Qué hace cobranzapyme?',
-    'Hacemos el seguimiento de las facturas impagas de tu pyme en nombre de tu empresa: emails cordiales los primeros días, WhatsApp los días 7 y 14 y una llamada el día 20. Vos ves todo en un tablero.'],
+    'Hacemos el seguimiento de las facturas impagas de tu pyme en nombre de tu empresa, durante 60 días. Del día 1 al 30: emails cordiales los primeros días, WhatsApp los días 7 y 14 y una llamada el día 20. Del día 31 al 60: un recordatorio por semana y una segunda llamada cerca del día 45. Vos ves todo en un tablero.'],
   ['¿Cuánto cuesta?',
     'El 2,5% de lo que tu cliente pague dentro de los 60 días desde nuestro primer mensaje sobre esa factura. No hay abono mensual, costo de alta ni permanencia. Si no se cobra, no pagás nada. Hoy no sumamos IVA.'],
   ['¿La plata pasa por ustedes?',
@@ -40,8 +40,12 @@ export const FAQ = [
     'Coordinamos una reunión de 15 minutos por videollamada. Solo necesitás tu lista de facturas en Excel o CSV, con una fila por factura: cliente, email, teléfono, monto, número de factura y vencimiento.'],
   ['¿Puedo subir facturas que todavía no vencieron?',
     'Sí. Empezamos a reclamar cada factura la cantidad de días después del vencimiento que elijas (3 días si no elegís otra cosa), y lo podés cambiar desde tu tablero.'],
+  ['¿Cada cuánto subo mis facturas?',
+    'Una vez por semana, por ejemplo los lunes, subís la lista de facturas abiertas que ya tenés en tu sistema, en Excel o CSV. Las facturas nuevas entran solas al ciclo y las que ya no figuran las tomamos como pagadas y dejamos de reclamarlas. También podés confirmar un pago desde tu tablero cuando quieras.'],
+  ['¿Qué pasa si una factura no se cobra en 60 días?',
+    'Dejamos de reclamarla y vuelve a tu empresa con todo el historial de mensajes, para que decidas el próximo paso. Por esa factura no nos pagás nada.'],
   ['¿Son una agencia de cobranza de deudores en mora?',
-    'No. Llegamos antes: recordatorios amables en los primeros días después del vencimiento, para que la factura no llegue a la mora ni a la vía legal. No hacemos intimaciones ni juicios.'],
+    'No. Somos el paso anterior: recordatorios cordiales en nombre de tu empresa desde los primeros días después del vencimiento y durante 60 días, para que la factura no tenga que pasar a una agencia ni a la vía legal. No hacemos intimaciones ni juicios.'],
   ['¿En qué se diferencia de descontar o vender facturas en un banco?',
     'Al descontar o vender una factura cobrás antes, pero pagás intereses y comisiones sobre el total. Con nosotros la factura sigue siendo tuya y pagás solo el 2,5% de lo que efectivamente se cobra.'],
   ['¿Dónde trabajan?',

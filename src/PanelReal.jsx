@@ -355,7 +355,7 @@ function SubirLista({ ocupado, subir }) {
   return (
     <div className="paso-demo" id="subir-lista">
       <h3>Subí tu lista de facturas</h3>
-      <p className="chico">Una vez por mes subí tu lista de facturas pendientes, vencidas o por vencer. Las que ya teníamos no se duplican.</p>
+      <p className="chico">Una vez por semana subí tu lista de facturas abiertas, vencidas o por vencer. Las que ya teníamos no se duplican.</p>
       <CargaFacturas idPaso="lista-entendimos" despues={({ validas, archivo }) => (
         <div className="paso-demo">
           <label className="acepto">
