@@ -91,7 +91,7 @@ function Ingreso({ entrar, real, alEntrarReal }) {
 
 const copiar = () => FACTURAS.map((f) => ({ ...f, historia: [...f.historia] }))
 // Primero lo que necesita algo de vos, después lo que está en curso y al final lo cobrado
-const ORDEN = { informado: 0, pendiente: 1, disputa: 2, sinrespuesta: 3, promesa: 4, reclamada: 5, pagada: 6 }
+const ORDEN = { informado: 0, pendiente: 1, disputa: 2, sinrespuesta: 3, promesa: 4, reclamada: 5, frenada: 6, pagada: 7 }
 
 function Tablero({ salir }) {
   const [facturas, setFacturas] = useState(copiar)
@@ -168,9 +168,29 @@ function Tablero({ salir }) {
       cambiar(f.id, { estado: 'pagada', pagoDia: 0, comprobante: null, ultima: 'Confirmaste el pago.' }, 'Confirmaste el pago')
     }
   }
-  const rechazar = (f) =>
-    cambiar(f.id, { estado: 'reclamada', comprobante: null, ultima: 'No viste el pago en tu cuenta: el reclamo se reanudó.' },
-      'No viste el pago en tu cuenta: reclamo reanudado')
+  // El cliente dijo que pagó pero la plata no aparece: la factura vuelve a "Reclamada" (no a pendiente)
+  // y el reclamo sigue desde donde estaba, sin perder lo que ya se mandó.
+  const rechazar = (f) => {
+    const desde = f.inicio === 0 ? 'hoy' : `el ${fecha(dia(f.inicio ?? 0))}`
+    cambiar(f.id, { estado: 'reclamada', comprobante: null, pausaHoras: null, retomada: true,
+      ultima: `Ya le reclamamos desde ${desde}. Como el pago no aparece en tu cuenta, seguimos reclamando: el próximo mensaje sale mañana.` },
+      'No viste el pago en tu cuenta: el reclamo sigue y el próximo mensaje sale mañana')
+    setAviso(`Listo: seguimos reclamándole a ${f.cliente}. El próximo mensaje sale mañana.`)
+  }
+
+  // Frenar el reclamo (por ejemplo, si tu cliente y vos están en una discusión): no sale ningún mensaje más.
+  // Se puede retomar y vuelve al estado que tenía.
+  const frenar = (f) => {
+    cambiar(f.id, { estado: 'frenada', estadoPrevio: f.estado, ultimaPrevia: f.ultima, ultima: 'Lo podés retomar cuando quieras.' },
+      'Frenaste el reclamo: no sale ningún mensaje más')
+    setAviso(`Listo: frenamos el reclamo a ${f.cliente}. No le mandamos más mensajes hasta que lo retomes.`)
+  }
+  const retomar = (f) => {
+    const vuelve = f.estadoPrevio && f.estadoPrevio !== 'frenada' ? f.estadoPrevio : 'reclamada'
+    cambiar(f.id, { estado: vuelve, estadoPrevio: null, ultima: vuelve === 'pendiente' ? f.ultimaPrevia : 'Retomaste el reclamo: el próximo mensaje sale mañana.' },
+      'Retomaste el reclamo')
+    setAviso(`Listo: retomamos el reclamo a ${f.cliente}.`)
+  }
 
   const r = useMemo(() => {
     const hoy = dia(0)
@@ -199,7 +219,23 @@ function Tablero({ salir }) {
     }
   }, [facturas])
 
-  const lista = [...facturas].sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado])
+  // Filtros y orden de la lista. El orden no depende del estado, así una factura no salta de lugar cuando cambia.
+  const [filtroEstado, setFiltroEstado] = useState('todas')
+  const [filtroCliente, setFiltroCliente] = useState('')
+  const [orden, setOrden] = useState('vencidas')
+  const porEstado = facturas.reduce((m, f) => ({ ...m, [f.estado]: (m[f.estado] || 0) + 1 }), {})
+  const estadosHay = Object.keys(ORDEN).filter((k) => porEstado[k])
+  const clientes = [...new Set(facturas.map((f) => f.cliente))].sort((a, b) => a.localeCompare(b, 'es'))
+  const ORDENES = {
+    vencidas: (a, b) => a.venc - b.venc || b.monto - a.monto,
+    mayor: (a, b) => b.monto - a.monto,
+    menor: (a, b) => a.monto - b.monto,
+  }
+  const lista = facturas
+    .filter((f) => (filtroEstado === 'todas' || f.estado === filtroEstado) && (!filtroCliente || f.cliente === filtroCliente))
+    .sort(ORDENES[orden])
+  const hayFiltro = filtroEstado !== 'todas' || filtroCliente
+  const limpiar = () => { setFiltroEstado('todas'); setFiltroCliente('') }
   const informadas = facturas.filter((f) => f.estado === 'informado')
   const abrir = (id) => setAbierta(abierta === id ? null : id)
   const verCifra = (c) => setCifra(cifra === c ? null : c)
@@ -223,7 +259,7 @@ function Tablero({ salir }) {
           <b className="cf-n">{pesos(r.aCobrar)}</b>
           <span className="cf-s">{nFacturas(r.abiertas)} abiertas</span>
         </button>
-        <button type="button" className={`cifra${cifra === 'recupero' ? ' activa' : ''}`} aria-expanded={cifra === 'recupero'} onClick={() => verCifra('recupero')}>
+        <button type="button" className={`cifra recupero${cifra === 'recupero' ? ' activa' : ''}`} aria-expanded={cifra === 'recupero'} onClick={() => verCifra('recupero')}>
           <span className="cf-t">Recuperado</span>
           <b className="cf-n">{r.pct}%</b>
           <span className="cf-s">{pesos(r.cobrado)} cobrados</span>
@@ -276,13 +312,43 @@ function Tablero({ salir }) {
       {aviso && <p className="ok-ajuste" role="status">{aviso}</p>}
 
       <h2 className="sub-alta">Tus facturas</h2>
+      <div className="p-filtros">
+        <div className="filtros" role="group" aria-label="Ver por estado">
+          <button type="button" className={filtroEstado === 'todas' ? 'activo' : ''} aria-pressed={filtroEstado === 'todas'} onClick={() => setFiltroEstado('todas')}>
+            Todas<span>{facturas.length}</span>
+          </button>
+          {estadosHay.map((k) => (
+            <button key={k} type="button" className={filtroEstado === k ? 'activo' : ''} aria-pressed={filtroEstado === k} onClick={() => setFiltroEstado(filtroEstado === k ? 'todas' : k)}>
+              {ESTADOS[k].nombre}<span>{porEstado[k]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="p-sel">
+          <label htmlFor="f-cliente">Cliente
+            <select id="f-cliente" value={filtroCliente} onChange={(x) => setFiltroCliente(x.target.value)}>
+              <option value="">Todos los clientes</option>
+              {clientes.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+          <label htmlFor="f-orden">Ordenar
+            <select id="f-orden" value={orden} onChange={(x) => setOrden(x.target.value)}>
+              <option value="vencidas">Más vencidas primero</option>
+              <option value="mayor">Monto: de mayor a menor</option>
+              <option value="menor">Monto: de menor a mayor</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      {!lista.length && (
+        <p className="vacio-f">No hay facturas con estos filtros. <button type="button" className="ver-hist" onClick={limpiar}>Ver todas</button></p>
+      )}
       <ul className="facturas">
         {lista.map((f) => (
           <li key={f.id} className={`fila-fac${abierta === f.id ? ' abierta' : ''}`}>
             <button type="button" className="ff-cab" aria-expanded={abierta === f.id} onClick={() => abrir(f.id)}>
               <span className="ff-quien">
                 <b>{f.cliente}</b>
-                <span className="chico">{f.factura} · vencida hace {-f.venc} {f.venc === -1 ? 'día' : 'días'}</span>
+                <span className="chico">{f.factura} · vencida <span className="venc">hace {-f.venc} {f.venc === -1 ? 'día' : 'días'}</span></span>
               </span>
               <span className="ff-der">
                 <b className="mono">{pesos(f.monto)}</b>
@@ -290,7 +356,7 @@ function Tablero({ salir }) {
               </span>
             </button>
             {abierta === f.id && (
-              <Detalle f={f} generarReclamo={generarReclamo} enviarReal={enviarReal} pideClave={!hayPermiso()} confirmar={confirmar} rechazar={rechazar} />
+              <Detalle f={f} generarReclamo={generarReclamo} enviarReal={enviarReal} pideClave={!hayPermiso()} confirmar={confirmar} rechazar={rechazar} frenar={frenar} retomar={retomar} />
             )}
           </li>
         ))}
@@ -311,14 +377,14 @@ function Estado({ f }) {
   return <span className={`estado ${e.clase}`}>{e.nombre}{extra}</span>
 }
 
-function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar }) {
+function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar, frenar, retomar }) {
   const [verHist, setVerHist] = useState(false)
   const [email, setEmail] = useState(f.email || '')
   const [clave, setClave] = useState('')
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
   const e = ESTADOS[f.estado]
-  const mensajes = f.historia.length
+  const mensajes = f.historia.filter(([, t]) => tipoMensaje(t) !== 'nota').length
   const real = emailReal(email) && email.trim().toLowerCase() !== (f.email || '').toLowerCase()
   const reclamar = async (ev) => {
     ev.preventDefault()
@@ -371,19 +437,73 @@ function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar
         </div>
       )}
 
-      {mensajes > 0 && (
+      {f.estado === 'frenada' ? (
+        <div className="det-acc">
+          <button type="button" className="boton linea-n" onClick={() => retomar(f)}>Retomar reclamo</button>
+        </div>
+      ) : f.estado !== 'pagada' && (
+        <div className="det-frenar">
+          <button type="button" className="frenar" onClick={() => frenar(f)}>Frenar reclamo en adelante</button>
+          <span className="chico">Por ejemplo, si estás en una discusión con este cliente. Lo podés retomar cuando quieras.</span>
+        </div>
+      )}
+
+      {f.historia.length > 0 && (
         <button type="button" className="ver-hist" aria-expanded={verHist} onClick={() => setVerHist(!verHist)}>
-          {verHist ? 'Ocultar mensajes' : `Ver mensajes (${mensajes})`}
+          {verHist ? 'Ocultar conversación' : `Ver conversación (${mensajes} ${mensajes === 1 ? 'mensaje' : 'mensajes'})`}
         </button>
       )}
-      {verHist && (
-        <ol className="hist">
-          {f.historia.map(([d, t], i) => (
-            <li key={i}><span className="mono">{fecha(dia(d))}</span> {t}</li>
-          ))}
-        </ol>
-      )}
+      {verHist && <Conversacion f={f} />}
     </div>
+  )
+}
+
+// Historial como conversación: lo que mandamos a la derecha, lo que respondió el cliente a la izquierda
+// y los cambios (pausas, confirmaciones) como notas al medio.
+const tipoMensaje = (t) => (/^(Respondió|Respuesta de)/.test(t) ? 'entra' : /^(Email \d+|WhatsApp|Llamada):/.test(t) ? 'sale' : 'nota')
+const primeraMayus = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t)
+const VISTAS = {
+  'aviso de factura pendiente': (f) => `Hola, equipo de ${f.cliente}: les escribimos en nombre de ${EMPRESA_DEMO.nombre}. La factura ${f.factura} por ${pesos(f.monto + (f.cobradoParcial || 0))} figura pendiente de pago. ¿Nos confirman cuándo la pueden pagar?`,
+  'reenvío de la factura': (f) => `Les reenviamos la factura ${f.factura} en PDF, por si no les llegó.`,
+  'datos para transferir': () => `Les dejamos los datos para transferir: cuenta de ${EMPRESA_DEMO.nombre}, terminada en ${EMPRESA_DEMO.cbuFinal}.`,
+  'pedido de fecha': () => '¿Nos pasan una fecha estimada de pago?',
+  'pedido de fecha de pago': (f) => `Hola, te escribo por la factura ${f.factura} de ${EMPRESA_DEMO.nombre}. ¿Me confirmás la fecha de pago?`,
+}
+
+function Conversacion({ f }) {
+  return (
+    <ol className="conv" aria-label={`Conversación con ${f.cliente}`}>
+      {f.historia.map(([d, t], i) => {
+        const tipo = tipoMensaje(t)
+        const cuando = fecha(dia(d))
+        if (tipo === 'nota') return <li key={i} className="cv-nota"><span>{cuando} · {t}</span></li>
+        if (tipo === 'sale') {
+          const [, canal, resto] = t.match(/^(Email \d+|WhatsApp|Llamada):\s*(.*)$/)
+          const [tema, ...meta] = resto.split(' · ')
+          const vista = VISTAS[tema] && VISTAS[tema](f)
+          return (
+            <li key={i} className="cv-sale">
+              <div className="burbuja">
+                <p className="cv-cab"><b>{canal === 'Llamada' ? 'Llamada nuestra' : `${canal} · lo mandamos`}</b><span>{cuando}</span></p>
+                <p className="cv-tema">{primeraMayus(tema)}</p>
+                {vista && <p className="cv-texto">{vista}</p>}
+                {meta.length > 0 && <p className="cv-meta">{primeraMayus(meta.join(' · '))}</p>}
+              </div>
+            </li>
+          )
+        }
+        const [texto, ...meta] = t.replace(/^Respuesta de [^:]+:\s*/, '').replace(/^Respondió:?\s*/, '').split(' · ')
+        return (
+          <li key={i} className="cv-entra">
+            <div className="burbuja">
+              <p className="cv-cab"><b>{f.cliente} respondió</b><span>{cuando}</span></p>
+              <p>{texto.replace(/^[«"](.*)[»"]$/, '$1')}</p>
+              {meta.length > 0 && <p className="cv-meta">{primeraMayus(meta.join(' · '))}</p>}
+            </div>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 

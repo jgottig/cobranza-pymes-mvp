@@ -16,6 +16,7 @@ export const ESTADOS = {
   pagada: { nombre: 'Pagada', clase: 'e-paga', que: 'Confirmaste que la plata entró.' },
   disputa: { nombre: 'En disputa', clase: 'e-disp', que: 'El cliente discute la factura. La atiende una persona.' },
   sinrespuesta: { nombre: 'Sin respuesta', clase: 'e-sinr', que: 'No contestó a ningún mensaje todavía.' },
+  frenada: { nombre: 'Reclamo frenado', clase: 'e-fren', que: 'Frenaste el reclamo: no le mandamos más mensajes.' },
 }
 
 // d = días desde hoy (negativo = pasado). Así la demo siempre se ve actual.
@@ -24,7 +25,7 @@ export const FACTURAS = [
     id: 'f1', cliente: 'Frigorífico Las Tunas SA', factura: 'A-0003-00002114', monto: 845000, venc: -38, inicio: -12,
     estado: 'informado', pausaHoras: 41,
     ultima: 'Respondió "ya pagué" y mandó el comprobante.',
-    historia: [[-12, 'Email 1: aviso de factura pendiente'], [-11, 'Email 2: reenvío de la factura'], [-9, 'Email 3: datos para transferir'], [-5, 'WhatsApp: pedido de fecha de pago'], [-1, 'Respondió "ya pagué" y adjuntó el comprobante'], [-1, 'Reclamo en pausa hasta 72 h para que confirmes']],
+    historia: [[-12, 'Email 1: aviso de factura pendiente'], [-11, 'Email 2: reenvío de la factura'], [-9, 'Email 3: datos para transferir'], [-5, 'WhatsApp: pedido de fecha de pago'], [-1, 'Respondió: "Ya está pagada, les adjunto el comprobante." · 1 adjunto'], [-1, 'Reclamo en pausa hasta 72 h para que confirmes']],
     comprobante: {
       archivo: 'comprobante-transferencia.pdf', ok: true,
       checks: [
@@ -40,7 +41,7 @@ export const FACTURAS = [
     id: 'f2', cliente: 'Plásticos Arroyo Seco SRL', factura: 'A-0003-00002098', monto: 433000, venc: -51, inicio: -20,
     estado: 'informado', pausaHoras: 66,
     ultima: 'Mandó un comprobante por un monto menor.',
-    historia: [[-20, 'Email 1: aviso de factura pendiente'], [-19, 'Email 2: reenvío de la factura'], [-17, 'Email 3: datos para transferir'], [-13, 'WhatsApp: pedido de fecha de pago'], [-6, 'WhatsApp: segundo recordatorio'], [0, 'Respondió "ya pagué" y adjuntó el comprobante'], [0, 'Reclamo en pausa hasta 72 h para que confirmes']],
+    historia: [[-20, 'Email 1: aviso de factura pendiente'], [-19, 'Email 2: reenvío de la factura'], [-17, 'Email 3: datos para transferir'], [-13, 'WhatsApp: pedido de fecha de pago'], [-6, 'WhatsApp: segundo recordatorio'], [0, 'Respondió: "Ya pagamos, va el comprobante." · 1 adjunto'], [0, 'Reclamo en pausa hasta 72 h para que confirmes']],
     comprobante: {
       archivo: 'foto-transferencia.jpg', ok: false,
       checks: [
@@ -106,7 +107,7 @@ export const FACTURAS = [
     id: 'f10', cliente: 'Electricidad Fighiera SA', factura: 'A-0003-00002066', monto: 1560000, venc: -48, inicio: -28,
     estado: 'pagada', pagoDia: -9,
     ultima: 'Pagó con el WhatsApp del día 14.',
-    historia: [[-28, 'Email 1: aviso de factura pendiente'], [-27, 'Email 2: reenvío de la factura'], [-25, 'Email 3: datos para transferir'], [-24, 'Email 4: pedido de fecha'], [-14, 'WhatsApp: recordatorio'], [-10, 'Respondió "ya pagué" y mandó el comprobante'], [-9, 'Confirmaste el pago']],
+    historia: [[-28, 'Email 1: aviso de factura pendiente'], [-27, 'Email 2: reenvío de la factura'], [-25, 'Email 3: datos para transferir'], [-24, 'Email 4: pedido de fecha'], [-14, 'WhatsApp: recordatorio'], [-10, 'Respondió: "Transferido, les mando el comprobante." · 1 adjunto'], [-9, 'Confirmaste el pago']],
   },
   {
     id: 'f11', cliente: 'Logística Timbúes SRL', factura: 'B-0004-00000719', monto: 295000, venc: -33, inicio: -18,
