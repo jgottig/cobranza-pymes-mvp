@@ -1,6 +1,6 @@
 # Correo gestion@cobranzapyme.com.ar
 
-Este documento explica qué hicimos con la casilla `gestion@cobranzapyme.com.ar`, por qué, y dónde está cada pieza. Nunca hay que escribir claves ni contraseñas en este repositorio: acá solo van los nombres.
+Este documento explica qué hicimos con la casilla `gestion@cobranzapyme.com.ar`, por qué, y dónde está cada pieza. Nunca hay que escribir claves ni contraseñas en este repositorio, ni sus nombres.
 
 ## Por qué existe gestion@
 
@@ -27,10 +27,10 @@ Hoy gestion@ se usa para la demo del panel ("Generar reclamo" con un email real)
 
 1. En Cloudflare, Email Routing tiene una regla: lo que llega a `gestion@` va al Worker `gestion-correo` (código en `cloudflare/gestion-worker.js`).
 2. El Worker hace dos cosas:
-   - reenvía una copia a `DESTINO` (la casilla personal de Juli), para que nada se pierda aunque falle lo demás;
-   - manda el email completo a la Edge Function `correo-entrante`, con el encabezado `x-clave-entrante`.
+   - reenvía una copia a la casilla para la copia (la casilla personal de Juli), para que nada se pierda aunque falle lo demás;
+   - manda el email completo a la Edge Function `correo-entrante`, junto con la frase compartida.
 3. `correo-entrante` (`supabase/functions/correo-entrante`):
-   - rechaza el pedido si la clave no coincide con `ENTRANTE_SECRETO`;
+   - rechaza el pedido si la frase compartida no coincide;
    - guarda solo el texto nuevo de la respuesta, sin lo citado de mails anteriores;
    - cuenta los adjuntos, pero no los guarda;
    - une la respuesta con el envío por la referencia (`ref. XXXXXX` o `Referencia:`), o si no la encuentra, por quién la manda;
@@ -40,18 +40,12 @@ Hoy gestion@ se usa para la demo del panel ("Generar reclamo" con un email real)
 
 Para los reclamos reales, cada respuesta se va a guardar además en la tabla `contactos`, que es el historial por factura.
 
-## Dónde está cada clave (solo nombres)
+## Dónde se guardan las claves
 
-**Supabase** (proyecto cobranza-pyme → Edge Functions → Secrets):
+Ninguna clave está en este repositorio.
 
-- `RESEND_API_KEY`: la clave de Resend con permiso de envío. En Resend conviene que tenga un nombre fijo, `cobranza-pyme-envios`, porque también la van a usar los reclamos reales.
-- `DEMO_CLAVE_ENVIO`: la clave de envío que se escribe en el panel de demo. Es distinta de la contraseña de la cuenta de ejemplo.
-- `ENTRANTE_SECRETO`: una frase larga inventada que protege `correo-entrante`.
-
-**Cloudflare** (Worker `gestion-correo` → Settings → Variables and Secrets, en Production):
-
-- `DESTINO`: texto común, la casilla personal de Juli. Tiene que estar verificada en Email Routing.
-- `ENTRANTE_SECRETO`: tipo Secret. Tiene que ser igual al de Supabase.
+- **En Supabase** (Edge Functions → Secrets): la clave de Resend con permiso de envío, la clave de envío del panel de demo y una frase compartida entre el Worker y Supabase. La clave de Resend tiene un nombre fijo en Resend porque también la van a usar los reclamos reales.
+- **En Cloudflare** (Worker `gestion-correo` → Variables and Secrets): la casilla para la copia, como texto común, y la misma frase compartida, como secreto.
 
 La dirección de `correo-entrante` está escrita en el código del Worker. Es pública y no es secreta.
 
@@ -67,11 +61,11 @@ Las tres tienen RLS prendido y ninguna política: solo las funciones del servido
 
 - Los emails de más de 1 MB se reenvían a la casilla personal de Juli, pero no se guardan en Supabase.
 - De cada respuesta se guarda solo el texto nuevo; los adjuntos solo se cuentan.
-- Si `RESEND_API_KEY` no está cargada, el panel avisa y no sale nada.
+- Si la clave de Resend no está cargada, el panel avisa y no sale nada.
 
 ## Estado al 16/12/2026
 
 - Edge Functions `demo-reclamo` y `correo-entrante`: publicadas.
-- Worker `gestion-correo`: publicado, con `DESTINO` y `ENTRANTE_SECRETO` cargadas.
+- Worker `gestion-correo`: publicado, con la casilla para la copia y la frase compartida cargadas.
 - Regla de Email Routing para gestion@: en creación.
 - Falta probar un envío y una respuesta de punta a punta.
