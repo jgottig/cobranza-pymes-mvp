@@ -622,3 +622,9 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .icono-acc.retomar::before{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent currentColor;margin-inline-start:2px}
 .icono-acc:hover{border-color:currentColor}
 .icono-acc:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+/* Cargar tus facturas en la demo */
+.cargar-arch{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.cargar-arch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cargar-arch:focus-within{outline:2px solid #1a1a1a;outline-offset:2px}
+.simple>.error-carga{margin:12px 0 0}
+.error-carga a{color:inherit}

@@ -6,6 +6,8 @@ import { cuentasReales, haySesion, salir as cerrarSesion } from './supabase.js'
 import { linkAgenda } from './seo.js'
 import { emailReal, pedirDemo } from './demoEnvio.js'
 import { diceQuePago, normalizar } from './pago.js'
+import { aFechaTexto, aMonto, aTexto, detectar, leerArchivo } from './Carga.jsx'
+import { aFecha, hoy0 } from './data.js'
 
 // Panel del cliente: CUENTA DE EJEMPLO (usuario "test").
 // El usuario y la contraseña solo abren esta vista con datos inventados (se compara la huella SHA-256).
@@ -123,6 +125,35 @@ function Ingreso({ entrar, real, alEntrarReal }) {
 /* ---------------- Tablero simple ---------------- */
 
 const copiar = () => FACTURAS.map((f) => ({ ...f, historia: [...f.historia] }))
+
+// Facturas de un Excel o CSV que carga quien prueba la demo. Se leen en el navegador y no se mandan a ningún lado.
+const MAX_FILAS = 500
+export function desdeArchivo(filas) {
+  if (!filas.length) return { error: 'El archivo no tiene filas.' }
+  const mapa = detectar(Object.keys(filas[0]))
+  const faltan = [['cliente', 'Cliente'], ['monto', 'Monto']].filter(([k]) => !mapa[k]).map(([, n]) => n)
+  if (faltan.length) return { error: `No encontramos la columna ${faltan.join(' ni la de ')}. Fijate que la primera fila tenga los títulos, como en el Excel de ejemplo.` }
+  const hoy = hoy0()
+  const v = (r, k) => (mapa[k] ? r[mapa[k]] : '')
+  const facturas = []
+  let ignoradas = 0
+  for (const r of filas) {
+    const cliente = aTexto(v(r, 'cliente')).slice(0, 120)
+    const monto = aMonto(v(r, 'monto'))
+    if (!cliente || monto == null || monto <= 0 || facturas.length >= MAX_FILAS) { ignoradas++; continue }
+    const d = aFecha(aFechaTexto(v(r, 'vencimiento')))
+    const venc = d ? Math.round((d - hoy) / 86400000) : 0
+    const email = aTexto(v(r, 'email')).slice(0, 254)
+    facturas.push({
+      id: `c${facturas.length + 1}`, cargada: true, cliente, monto: Math.round(monto * 100) / 100,
+      factura: aTexto(v(r, 'factura')).slice(0, 40) || 'Sin número', email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '',
+      venc, inicio: null, estado: 'pendiente', historia: [],
+      ultima: venc < 0 ? 'Empieza mañana con el email 1.' : venc === 0 ? 'Vence hoy: si no la paga, empezamos mañana.' : `Vence en ${venc} ${venc === 1 ? 'día' : 'días'}: no le reclamamos antes.`,
+    })
+  }
+  if (!facturas.length) return { error: 'No encontramos facturas con cliente y monto. Revisá el archivo o probá con el Excel de ejemplo.' }
+  return { facturas, ignoradas }
+}
 // Primero lo que necesita algo de vos, después lo que está en curso y al final lo cobrado
 const ORDEN = { informado: 0, pendiente: 1, disputa: 2, sinrespuesta: 3, promesa: 4, reclamada: 5, frenada: 6, pagada: 7 }
 
@@ -138,6 +169,12 @@ function Tablero({ salir }) {
     setFacturas((fs) => fs.map((f) => (f.id === id ? { ...f, ...cambio, historia: [...f.historia, ...eventos.map((t) => [0, t])] } : f)))
 
   const generarReclamo = (f) => {
+    if (f.cargada) {
+      cambiar(f.id, { estado: 'reclamada', inicio: 0, ultima: 'Generaste el reclamo. En la demo no le escribimos a tu cliente.' },
+        'Generaste el reclamo desde el panel', 'Email 1: aviso de factura pendiente · simulado, no salió')
+      setAviso(`Listo: así arrancaría el reclamo a ${f.cliente}. En la demo no le escribimos a tu cliente. Para ver el email de verdad, poné tu propio email.`)
+      return
+    }
     cambiar(f.id, { estado: 'reclamada', inicio: 0, ultima: 'Generaste el reclamo: el email 1 sale hoy.' },
       'Generaste el reclamo desde el panel', 'Email 1: aviso de factura pendiente · en cola')
     setAviso(`Listo: el reclamo a ${f.cliente} empezó hoy con el email 1. Con el email de ejemplo no se envía nada.`)
@@ -263,15 +300,33 @@ function Tablero({ salir }) {
     return ''
   }
 
+  // Carga un Excel o CSV propio: reemplaza las facturas de ejemplo (solo en este navegador)
+  const [archivo, setArchivo] = useState('')
+  const [errorCarga, setErrorCarga] = useState('')
+  const cargarArchivo = async (file) => {
+    if (!file) return
+    setErrorCarga(''); setAviso('')
+    let res
+    try { res = desdeArchivo(await leerArchivo(file)) } catch { res = { error: 'No pudimos leer el archivo. Probá con un .xlsx o un .csv.' } }
+    if (res.error) { setErrorCarga(res.error); return }
+    guardarEnvios({}); enviosRef.current = {}; setEnvios({})
+    setFacturas(res.facturas); setArchivo(file.name.slice(0, 80))
+    setAbierta(null); setCifra(null); setFiltroEstado('todas'); setFiltroCliente('')
+    const n = res.facturas.length, nc = new Set(res.facturas.map((f) => f.cliente)).size
+    setAviso(`Listo: cargamos ${n} ${n === 1 ? 'factura' : 'facturas'} de ${nc} ${nc === 1 ? 'cliente' : 'clientes'}${res.ignoradas ? ` (salteamos ${res.ignoradas} ${res.ignoradas === 1 ? 'fila' : 'filas'} sin cliente o monto)` : ''}. Quedan solo en tu navegador y no le escribimos a nadie.`)
+  }
+
   // Vuelve la demo al principio (no toca la clave guardada ni lo que quedó en el servidor)
   const reiniciar = () => {
     guardarEnvios({})
     enviosRef.current = {}
     setEnvios({})
     setFacturas(copiar())
+    setArchivo('')
+    setErrorCarga('')
     setAbierta(null)
     setCifra(null)
-    setAviso('Listo: la demo volvió al principio.')
+    setAviso('Listo: la demo volvió al principio, con las facturas de ejemplo.')
   }
 
   const confirmar = (f) => {
@@ -371,10 +426,14 @@ function Tablero({ salir }) {
         <div>
           <p className="kicker">Panel de clientes</p>
           <h1 className="tab-nombre">{EMPRESA_DEMO.nombre}</h1>
-          <p className="chico">Cuenta de ejemplo con datos inventados · hoy {fecha(dia(0))}</p>
+          <p className="chico">{archivo ? `Tus facturas de ${archivo}, solo en este navegador` : 'Cuenta de ejemplo con datos inventados'} · hoy {fecha(dia(0))}</p>
         </div>
         <div className="tab-acc">
-          <button type="button" className="boton linea-n" onClick={reiniciar} title="Vuelve todas las facturas al principio">Reiniciar demo</button>
+          <label className="boton linea-n cargar-arch" title="Excel o CSV con cliente, email, monto, factura y vencimiento. No sale de tu navegador.">
+            Cargar tus facturas
+            <input type="file" accept=".xlsx,.xls,.csv" onChange={(x) => { cargarArchivo(x.target.files[0]); x.target.value = '' }} />
+          </label>
+          <button type="button" className="boton linea-n" onClick={reiniciar} title="Vuelve a las facturas de ejemplo">Reiniciar demo</button>
           <button type="button" className="boton negro-b" onClick={salir}>Salir</button>
         </div>
       </div>
@@ -435,6 +494,7 @@ function Tablero({ salir }) {
           <span className="ver">Ver</span>
         </button>
       )}
+      {errorCarga && <p className="error error-carga" role="alert">{errorCarga} <a href={`${import.meta.env.BASE_URL}ejemplo-facturas.xlsx`} download>Bajar el Excel de ejemplo</a></p>}
       {aviso && <p className="ok-ajuste" role="status">{aviso}</p>}
 
       <h2 className="sub-alta">Tus facturas</h2>
@@ -475,7 +535,9 @@ function Tablero({ salir }) {
             <button type="button" className="ff-cab" aria-expanded={abierta === f.id} onClick={() => abrir(f.id)}>
               <span className="ff-quien">
                 <b>{f.cliente}</b>
-                <span className="chico">{f.factura} · vencida <span className="venc">hace {-f.venc} {f.venc === -1 ? 'día' : 'días'}</span></span>
+                <span className="chico">{f.factura} · {f.venc < 0
+                  ? <>vencida <span className="venc">hace {-f.venc} {f.venc === -1 ? 'día' : 'días'}</span></>
+                  : f.venc === 0 ? 'vence hoy' : `vence en ${f.venc} ${f.venc === 1 ? 'día' : 'días'}`}</span>
               </span>
               <span className="ff-der">
                 <b className="mono">{pesos(f.monto)}</b>
@@ -551,7 +613,7 @@ function Detalle({ f, generarReclamo, enviarReal, pideClave, confirmar, rechazar
           )}
           {error && <p className="error" role="alert">{error}</p>}
           <button type="submit" className="boton lima" disabled={enviando}
-            title={real ? `Sale un email de verdad a ${email.trim()}` : 'Con el email de ejemplo no sale nada'}>{enviando ? 'Enviando…' : 'Generar reclamo'}</button>
+            title={real ? `Sale un email de verdad a ${email.trim()}` : f.cargada ? 'En la demo no le escribimos a tu cliente: poné tu email para verlo de verdad' : 'Con el email de ejemplo no sale nada'}>{enviando ? 'Enviando…' : 'Generar reclamo'}</button>
         </form>
       )}
 
