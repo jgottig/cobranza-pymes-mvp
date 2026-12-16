@@ -31,6 +31,10 @@ npm run build    # genera dist/ (sitio estático)
 
 Cada push a `main` publica el sitio en GitHub Pages con `.github/workflows/pages.yml`.
 
+## Correo gestion@
+
+Cómo salen los reclamos desde `gestion@cobranzapyme.com.ar` y cómo se guardan las respuestas (Resend, Cloudflare Email Routing, Edge Functions y tablas): ver [`docs/correo-gestion.md`](docs/correo-gestion.md).
+
 ## Reglas (en `src/data.js`)
 
 - Comisión: 2,5% de lo recuperado.
