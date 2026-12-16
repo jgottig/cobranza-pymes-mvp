@@ -43,14 +43,27 @@ export function sinCitas(texto: string) {
   return (fin === -1 ? lineas : lineas.slice(0, fin)).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
+const NO = /\bno (lo |la |los |las |se lo |se la |te lo |te la )?(pague|pagamos|abone|abonamos|transferi|transferimos|deposite|depositamos)\b/
+const SING = /\b(ya|lo|la|los|las|se lo|se la|te lo|te la|les|se las|se los)\s+(pague|abone|transferi|deposite|pagaron|abonaron|transfirieron|depositaron)\b/
+const PLU_YA = /\bya (lo |la |los |las |se lo |se la |te lo |te la )?(pagamos|abonamos|transferimos|depositamos)\b/
+const PLU_PAS = /\b(pagamos|abonamos|transferimos|depositamos)\b[^.\n]{0,40}\b(ayer|la semana pasada|el mes pasado|hace (unos |un par de |dos |tres |\d+ )?dias|el \w+ pasado)\b/
+const COMP = /\b(adjunto|te paso|te mando|te envio|les paso|les mando|les envio|envio|mando) (el |la |los )?(comprobante|transferencia)/
+const ESTA = /\b(esta|estan|fue|fueron|quedo|quedaron) (pagada|pagadas|pagado|pagados|paga|abonada|abonadas|abonado|saldada|saldado)\b|\bya (pagada|pagado|abonada|abonado|saldada)\b/
+const SE = /\bse (pago|abono|transfirio|deposito)\b/
+// Frases de "ya pagué" (el texto llega en minúsculas y sin tildes). "Pagamos" sola puede ser futuro, así que pide "ya" o un pasado.
+export const diceQuePago = (t: string) => {
+  if (NO.test(t)) return false
+  return SING.test(t) || PLU_YA.test(t) || PLU_PAS.test(t) || COMP.test(t) || ESTA.test(t) || SE.test(t)
+}
+
 export function clasificar(asunto: string, texto: string, automatico: boolean) {
-  const t = `${asunto}\n${texto}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const t = `${asunto}\n${texto}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   if (automatico || /respuesta automatica|fuera de la oficina|out of office|auto.?reply|vacaciones hasta/.test(t)) return 'respuesta_automatica'
   if (/no (me|nos) (escriban|contacten|manden)|dejen de (escribir|mandar)|dar(me|nos)? de baja|no contactar/.test(t)) return 'pide_no_contacto'
   if (/no (soy|somos) (de|el|la|los)|se equivocaron|direccion equivocada|ya no trabaja|no corresponde a esta (empresa|casilla)/.test(t)) return 'contacto_erroneo'
   if (/no corresponde|esta mal|error en la factura|nota de credito|no (recibimos|llego) (la mercaderia|el pedido|el servicio)|reclamo|no la reconocemos/.test(t)) return 'disputa'
   if (/pago parcial|una parte|pagamos parte|resto (lo|la) (pagamos|transferimos)/.test(t)) return 'pago_parcial'
-  if (/ya (la |lo )?(pague|pagamos|abone|abonamos|transferi|transferimos|depositamos)|adjunto (el |la )?(comprobante|transferencia)|(esta|fue|quedo) (pagada|abonada|paga)|se (pago|abono|transfirio)/.test(t)) return 'pago_informado'
+  if (diceQuePago(t)) return 'pago_informado'
   if (/cuotas|plan de pago|financiar/.test(t)) return 'pide_plan'
   if (/(pagamos|pago|pagaremos|transferimos|abonamos|sale|saldra) (el|la|este|esta|mañana|manana|hoy|en)|la semana que viene|proxima semana|fin de mes/.test(t)) return 'promesa_pago'
   if (/cbu|alias|datos (para|de) (la )?(transferencia|pago)|reenvi|copia de la factura|me pasas la factura/.test(t)) return 'pide_datos'

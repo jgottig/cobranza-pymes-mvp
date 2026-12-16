@@ -5,6 +5,7 @@ import TableroReal, { IngresoReal } from './PanelReal.jsx'
 import { cuentasReales, haySesion, salir as cerrarSesion } from './supabase.js'
 import { linkAgenda } from './seo.js'
 import { emailReal, pedirDemo } from './demoEnvio.js'
+import { diceQuePago, normalizar } from './pago.js'
 
 // Panel del cliente: CUENTA DE EJEMPLO (usuario "test").
 // El usuario y la contraseña solo abren esta vista con datos inventados (se compara la huella SHA-256).
@@ -183,12 +184,13 @@ function Tablero({ salir }) {
   const sumarRespuestas = (id, e, nuevas, avisar) => {
     const ult = nuevas[nuevas.length - 1]
     const cita = `«${limpiarCita(ult.texto).slice(0, 160)}»`
-    const pago = nuevas.some((n) => n.clasificacion === 'pago_informado')
+    const clase = (n) => (n.clasificacion === 'sin_intencion_clara' && diceQuePago(normalizar(limpiarCita(n.texto))) ? 'pago_informado' : n.clasificacion)
+    const pago = nuevas.some((n) => clase(n) === 'pago_informado')
     setFacturas((fs) => fs.map((f) => (f.id === id ? {
       ...f,
       ...(pago ? { estado: 'informado', pausaHoras: PAUSA_HORAS, comprobante: null } : {}),
       ultima: `Respondió ${cita}`,
-      historia: [...f.historia, ...nuevas.map((n) => [diasDesde(n.recibido_en), `Respuesta de ${e.para}: «${limpiarCita(n.texto).slice(0, 160)}»${n.adjuntos ? ` · ${n.adjuntos} adjunto${n.adjuntos > 1 ? 's' : ''}` : ''} · ${CLASES[n.clasificacion] || 'para revisar'}`]),
+      historia: [...f.historia, ...nuevas.map((n) => [diasDesde(n.recibido_en), `Respuesta de ${e.para}: «${limpiarCita(n.texto).slice(0, 160)}»${n.adjuntos ? ` · ${n.adjuntos} adjunto${n.adjuntos > 1 ? 's' : ''}` : ''} · ${CLASES[clase(n)] || 'para revisar'}`]),
         ...(pago ? [[diasDesde(ult.recibido_en), 'Reclamo en pausa hasta 72 h para que confirmes']] : [])],
     } : f)))
     if (avisar) {
@@ -338,6 +340,8 @@ function Tablero({ salir }) {
   const [orden, setOrden] = useState('vencidas')
   const porEstado = facturas.reduce((m, f) => ({ ...m, [f.estado]: (m[f.estado] || 0) + 1 }), {})
   const estadosHay = Object.keys(ORDEN).filter((k) => porEstado[k])
+  // Si ya no queda ninguna factura en el estado filtrado (por ejemplo, confirmaste la última), vuelve a mostrar todas
+  useEffect(() => { if (filtroEstado !== 'todas' && !porEstado[filtroEstado]) setFiltroEstado('todas') }, [filtroEstado, porEstado[filtroEstado]])
   const clientes = [...new Set(facturas.map((f) => f.cliente))].sort((a, b) => a.localeCompare(b, 'es'))
   const ORDENES = {
     vencidas: (a, b) => a.venc - b.venc || b.monto - a.monto,
@@ -351,6 +355,14 @@ function Tablero({ salir }) {
   const limpiar = () => { setFiltroEstado('todas'); setFiltroCliente('') }
   const informadas = facturas.filter((f) => f.estado === 'informado')
   const abrir = (id) => setAbierta(abierta === id ? null : id)
+  // El aviso de arriba muestra solo las que dicen que ya pagaron y abre la primera (si ya estaba abierta, la siguiente)
+  const verInformadas = () => {
+    const enOrden = [...informadas].sort(ORDENES[orden])
+    const i = enOrden.findIndex((f) => f.id === abierta)
+    const id = enOrden[(i + 1) % enOrden.length].id
+    setFiltroEstado('informado'); setFiltroCliente(''); setCifra(null); setAbierta(id)
+    setTimeout(() => document.getElementById(`fac-${id}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }), 60)
+  }
   const verCifra = (c) => setCifra(cifra === c ? null : c)
 
   return (
@@ -417,7 +429,7 @@ function Tablero({ salir }) {
       )}
 
       {informadas.length > 0 && (
-        <button type="button" className="atencion" onClick={() => { setAbierta(informadas[0].id); setCifra(null) }}>
+        <button type="button" className="atencion" onClick={verInformadas}>
           <span className="cuenta">{informadas.length}</span>
           {informadas.length === 1 ? 'cliente dice que ya pagó: falta que lo confirmes' : 'clientes dicen que ya pagaron: falta que lo confirmes'}
           <span className="ver">Ver</span>
@@ -458,7 +470,7 @@ function Tablero({ salir }) {
       )}
       <ul className="facturas">
         {lista.map((f) => (
-          <li key={f.id} className={`fila-fac${abierta === f.id ? ' abierta' : ''}`}>
+          <li key={f.id} id={`fac-${f.id}`} className={`fila-fac${abierta === f.id ? ' abierta' : ''}`}>
             <div className="ff-fila">
             <button type="button" className="ff-cab" aria-expanded={abierta === f.id} onClick={() => abrir(f.id)}>
               <span className="ff-quien">
