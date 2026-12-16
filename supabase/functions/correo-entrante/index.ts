@@ -1,7 +1,7 @@
 // Guarda cada email que llega a gestion@cobranzapyme.com.ar.
 //
-// Lo llama el Worker de Cloudflare (cloudflare/gestion-worker.js) con el email crudo y la cabecera
-// x-clave-entrante, que tiene que coincidir con el secreto ENTRANTE_SECRETO (Supabase → Edge Functions → Secrets).
+// Lo llama el Worker de Cloudflare (cloudflare/gestion-worker.js) con el email crudo y la frase compartida
+// entre el Worker y Supabase (cargada como secreto en Supabase → Edge Functions → Secrets).
 // Si el email responde a uno de la demo (por la referencia del asunto o del texto citado), queda unido a ese envío
 // y aparece en el panel. Lo clasifica con reglas simples (ya pagué, promesa, disputa, etc.).
 
@@ -33,9 +33,10 @@ async function base(ruta: string, metodo = 'GET', cuerpo?: unknown) {
 // Saca lo citado de emails anteriores ("El ... escribió:", líneas con ">", firmas de celular)
 export function sinCitas(texto: string) {
   const lineas = texto.replace(/\r/g, '').split('\n')
-  const fin = lineas.findIndex((l) =>
+  const fin = lineas.findIndex((l, i) =>
     /^\s*>/.test(l) ||
-    /^\s*(El|On)\s.+(escribió|wrote):\s*$/i.test(l) ||
+    // "El mié, 16 dic 2026 a las 11:04, Nombre (<correo>)\nescribió:" puede venir partido en 2 o 3 líneas
+    (/^\s*(El|On)\s/i.test(l) && [0, 1, 2].some((k) => /(escribi[oó]|wrote):\s*$/i.test(lineas.slice(i, i + k + 1).join(' ').trim()))) ||
     /^\s*-{2,}\s*(Mensaje original|Original Message)/i.test(l) ||
     /^\s*(De|From):\s.+@/i.test(l) ||
     /^\s*Enviado desde mi /i.test(l))

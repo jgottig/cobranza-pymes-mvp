@@ -8,9 +8,9 @@ import { emailReal, pedirDemo } from './demoEnvio.js'
 
 // Panel del cliente: CUENTA DE EJEMPLO (usuario "test").
 // El usuario y la contraseña solo abren esta vista con datos inventados (se compara la huella SHA-256).
-// No se guardan los datos (ni cookies ni almacenamiento del navegador) y al recargar se cierra. Lo único que
-// se guarda en el navegador, si quien da la demo lo usa, es la "clave de envío" que el servidor ya aceptó,
-// para no pedirla en cada reunión. Se borra en Ajustes y el servidor la sigue verificando en cada envío.
+// No se guardan los datos de la demo y al recargar se cierra. Si quien da la demo usa el envío real, el navegador
+// guarda la "clave de envío" que el servidor ya aceptó (se borra en Ajustes; el servidor la verifica igual) y la
+// referencia de cada email real que salió, para volver a mostrarlo con sus respuestas al recargar ("Reiniciar demo" lo borra).
 // "Generar reclamo" con el email de ejemplo solo cambia lo que se ve. Si quien da la demo escribe un email
 // real, se manda UN email de verdad desde gestion@, pero solo con la "clave de envío", que verifica el
 // servidor (demoEnvio.js y supabase/functions/demo-reclamo). Las respuestas a ese email aparecen acá.
@@ -22,6 +22,29 @@ const HUELLA_DEMO = '786ffd852910dc25198b6a77d4580ab5b72690fb43506ac5edd945cfeeb
 const PAUSA_HORAS = 72
 const CLAVE_GUARDADA = 'cp-clave-envio'
 const leerClave = () => { try { return window.localStorage.getItem(CLAVE_GUARDADA) || '' } catch { return '' } }
+// Emails reales de la demo que salieron desde este navegador: solo la factura, la referencia, el destinatario
+// y la hora, para volver a mostrarlos al recargar. "Reiniciar demo" los borra.
+const ENVIOS_GUARDADOS = 'cp-demo-envios'
+const leerEnvios = () => {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(ENVIOS_GUARDADOS) || '[]')
+    return Array.isArray(v) ? v.filter((g) => g && /^[A-Z0-9]{6}$/.test(g.ref) && FACTURAS.some((f) => f.id === g.id) && Date.now() - g.en < 30 * 86400000) : []
+  } catch { return [] }
+}
+const guardarEnvios = (mapa) => {
+  try {
+    const lista = Object.entries(mapa).map(([id, e]) => ({ id, ref: e.ref, para: e.para, en: e.en }))
+    if (lista.length) window.localStorage.setItem(ENVIOS_GUARDADOS, JSON.stringify(lista)); else window.localStorage.removeItem(ENVIOS_GUARDADOS)
+  } catch { /* sin almacenamiento */ }
+}
+// Saca de una respuesta lo citado del email anterior ("El mié, 16 dic … escribió:", "On … wrote:", líneas con ">")
+export const limpiarCita = (texto) => {
+  const lineas = String(texto || '').replace(/\r/g, '').split('\n')
+  const fin = lineas.findIndex((l, i) => /^\s*>/.test(l)
+    || (/^\s*(El|On)\s/i.test(l) && [0, 1, 2].some((k) => /(escribi[oó]|wrote):\s*$/i.test(lineas.slice(i, i + k + 1).join(' ').trim()))))
+  const t = (fin === -1 ? lineas : lineas.slice(0, fin)).join('\n').trim()
+  return t || '(sin texto)'
+}
 const guardarClave = (c) => { try { if (c) window.localStorage.setItem(CLAVE_GUARDADA, c); else window.localStorage.removeItem(CLAVE_GUARDADA) } catch { /* sin almacenamiento */ } }
 // Cómo leemos cada respuesta (mismas categorías que la base)
 const CLASES = {
@@ -36,6 +59,10 @@ const dia = (d) => {
   x.setHours(12, 0, 0, 0)
   x.setDate(x.getDate() + d)
   return x
+}
+const diasDesde = (cuando) => {
+  const t = new Date(cuando ?? Date.now())
+  return Number.isNaN(t.getTime()) ? 0 : Math.round((t.setHours(12, 0, 0, 0) - dia(0).getTime()) / 86400000)
 }
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 const mismoMes = (a, b) => a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()
@@ -119,57 +146,131 @@ function Tablero({ salir }) {
 
   // Envío real: un email de verdad a la dirección que se escribió. Devuelve un mensaje de error o ''.
   const permiso = useRef(null) // { token, vence } solo en memoria
-  const [envios, setEnvios] = useState({}) // id de factura -> { ref, para, vistas, hasta }
+  const [envios, setEnvios] = useState({}) // id de factura -> { ref, para, en, vistas }
+  const enviosRef = useRef(envios)
+  enviosRef.current = envios
   const hayPermiso = () => !!permiso.current && permiso.current.vence * 1000 > Date.now() + 60000
   const [claveGuardada, setClaveGuardada] = useState(leerClave)
+  const claveRef = useRef(claveGuardada)
+  claveRef.current = claveGuardada
   const olvidarClave = () => { guardarClave(''); setClaveGuardada(''); permiso.current = null }
-  const enviarReal = async (f, para, clave) => {
-    if (!hayPermiso()) {
-      const usada = clave || claveGuardada
-      const a = await pedirDemo({ accion: 'abrir', clave: usada })
-      if (!a.token) {
-        if (!clave && claveGuardada && a.error === 'clave') { olvidarClave(); return 'La clave guardada ya no sirve. Escribila de nuevo.' }
-        return a.mensaje
-      }
-      permiso.current = { token: a.token, vence: a.vence }
-      if (usada !== claveGuardada) { guardarClave(usada); setClaveGuardada(usada) }
+  // Pide permiso al servidor con la clave escrita o la guardada. Devuelve un mensaje de error o ''.
+  const asegurarPermiso = async (clave) => {
+    if (hayPermiso()) return ''
+    const guardada = claveRef.current
+    const usada = clave || guardada
+    if (!usada) return 'Escribí la clave de envío para mandarlo de verdad.'
+    const a = await pedirDemo({ accion: 'abrir', clave: usada })
+    if (!a.token) {
+      if (!clave && guardada && a.error === 'clave') { olvidarClave(); return 'La clave guardada ya no sirve. Escribila de nuevo.' }
+      return a.mensaje
     }
-    const r = await pedirDemo({ accion: 'enviar', token: permiso.current.token, factura: f.id, para })
-    if (r.error === 'permiso') permiso.current = null
-    if (!r.ok) return r.mensaje
-    cambiar(f.id, { estado: 'reclamada', inicio: 0, ultima: `El email 1 salió a ${r.para}. Si responde, lo vas a ver acá.` },
-      'Generaste el reclamo desde el panel', `Email 1: aviso de factura pendiente · enviado a ${r.para}`)
-    setEnvios((e) => ({ ...e, [f.id]: { ref: r.ref, para: r.para, vistas: 0, hasta: Date.now() + 30 * 60000 } }))
-    setAviso(`Listo: le mandamos el email 1 a ${r.para} de verdad, desde gestion@cobranzapyme.com.ar. Si responde, la respuesta aparece en esta factura.`)
+    permiso.current = { token: a.token, vence: a.vence }
+    if (usada !== guardada) { guardarClave(usada); setClaveGuardada(usada) }
     return ''
   }
 
-  // Mientras haya envíos reales recientes, cada 20 segundos mira si llegaron respuestas
-  useEffect(() => {
-    const activos = Object.entries(envios).filter(([, e]) => e.hasta > Date.now())
-    if (!activos.length || !permiso.current) return undefined
-    const t = setInterval(async () => {
-      if (typeof document !== 'undefined' && document.hidden) return
-      const r = await pedirDemo({ accion: 'estado', token: permiso.current?.token, refs: activos.map(([, e]) => e.ref) })
+  // Marca en la factura el email que salió (también al recargar la página, con la fecha real del envío)
+  const marcarEnvio = (id, para, en) => {
+    const d = diasDesde(en)
+    setFacturas((fs) => fs.map((f) => (f.id === id ? {
+      ...f, estado: 'reclamada', inicio: d,
+      ultima: `El email 1 salió a ${para}. Si responde, lo vas a ver acá.`,
+      historia: [...f.historia, [d, 'Generaste el reclamo desde el panel'], [d, `Email 1: aviso de factura pendiente · enviado a ${para}`]],
+    } : f)))
+  }
+  // Suma a la factura las respuestas nuevas que llegaron a gestion@
+  const sumarRespuestas = (id, e, nuevas, avisar) => {
+    const ult = nuevas[nuevas.length - 1]
+    const cita = `«${limpiarCita(ult.texto).slice(0, 160)}»`
+    const pago = nuevas.some((n) => n.clasificacion === 'pago_informado')
+    setFacturas((fs) => fs.map((f) => (f.id === id ? {
+      ...f,
+      ...(pago ? { estado: 'informado', pausaHoras: PAUSA_HORAS, comprobante: null } : {}),
+      ultima: `Respondió ${cita}`,
+      historia: [...f.historia, ...nuevas.map((n) => [diasDesde(n.recibido_en), `Respuesta de ${e.para}: «${limpiarCita(n.texto).slice(0, 160)}»${n.adjuntos ? ` · ${n.adjuntos} adjunto${n.adjuntos > 1 ? 's' : ''}` : ''} · ${CLASES[n.clasificacion] || 'para revisar'}`]),
+        ...(pago ? [[diasDesde(ult.recibido_en), 'Reclamo en pausa hasta 72 h para que confirmes']] : [])],
+    } : f)))
+    if (avisar) {
+      const fac = FACTURAS.find((x) => x.id === id)
+      setAviso(`Llegó la respuesta de ${fac ? fac.cliente : 'tu cliente'}${pago ? ': dice que ya pagó. Reclamo en pausa hasta que confirmes.' : '.'}`)
+    }
+  }
+  // Pregunta al servidor por las respuestas a los emails reales de esta demo
+  const consultando = useRef(false)
+  const consultar = async (avisar) => {
+    const lista = Object.entries(enviosRef.current)
+    if (!lista.length || consultando.current) return
+    consultando.current = true
+    try {
+      if (await asegurarPermiso()) return
+      const r = await pedirDemo({ accion: 'estado', token: permiso.current?.token, refs: lista.map(([, e]) => e.ref) })
+      if (r.error === 'permiso') permiso.current = null
       if (!r.envios) return
       for (const env of r.envios) {
-        const par = activos.find(([, e]) => e.ref === env.ref)
+        const par = Object.entries(enviosRef.current).find(([, e]) => e.ref === env.ref)
         if (!par) continue
         const [id, e] = par
         const nuevas = (env.respuestas || []).slice(e.vistas)
         if (!nuevas.length) continue
-        setEnvios((x) => ({ ...x, [id]: { ...x[id], vistas: e.vistas + nuevas.length, hasta: Date.now() + 30 * 60000 } }))
-        const ult = nuevas[nuevas.length - 1]
-        const cita = `«${(ult.texto || '(sin texto)').slice(0, 160)}»`
-        const pago = ult.clasificacion === 'pago_informado'
-        const fac = facturas.find((x) => x.id === id)
-        cambiar(id, pago ? { estado: 'informado', pausaHoras: PAUSA_HORAS, comprobante: null, ultima: `Respondió ${cita}` } : { ultima: `Respondió ${cita}` },
-          ...nuevas.map((n) => `Respuesta de ${e.para}: «${(n.texto || '(sin texto)').slice(0, 160)}»${n.adjuntos ? ` · ${n.adjuntos} adjunto${n.adjuntos > 1 ? 's' : ''}` : ''} · ${CLASES[n.clasificacion] || 'para revisar'}`))
-        setAviso(`Llegó la respuesta de ${fac ? fac.cliente : 'tu cliente'}${pago ? ': dice que ya pagó. Reclamo en pausa hasta que confirmes.' : '.'}`)
+        enviosRef.current = { ...enviosRef.current, [id]: { ...e, vistas: e.vistas + nuevas.length } }
+        setEnvios(enviosRef.current)
+        sumarRespuestas(id, e, nuevas, avisar)
       }
-    }, 20000)
-    return () => clearInterval(t)
-  }, [envios, facturas])
+    } finally { consultando.current = false }
+  }
+
+  // Al entrar: vuelve a mostrar los emails reales que ya salieron desde este navegador, con sus respuestas
+  const cargado = useRef(false)
+  useEffect(() => {
+    if (cargado.current) return
+    cargado.current = true
+    const guardados = leerEnvios()
+    if (!guardados.length) return
+    const mapa = {}
+    for (const g of guardados) { mapa[g.id] = { ref: g.ref, para: g.para, en: g.en, vistas: 0 }; marcarEnvio(g.id, g.para, g.en) }
+    enviosRef.current = mapa
+    setEnvios(mapa)
+    consultar(false)
+  }, [])
+
+  // Mientras haya envíos reales de las últimas 24 h, cada 20 segundos mira si llegaron respuestas,
+  // y también apenas volvés a esta pestaña (por ejemplo, después de responder desde tu correo).
+  const hayRecientes = Object.values(envios).some((e) => Date.now() - e.en < 24 * 3600000)
+  useEffect(() => {
+    if (!hayRecientes) return undefined
+    const t = setInterval(() => { if (!(typeof document !== 'undefined' && document.hidden)) consultar(true) }, 20000)
+    const alVolver = () => { if (!document.hidden) consultar(true) }
+    document.addEventListener('visibilitychange', alVolver)
+    window.addEventListener('focus', alVolver)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', alVolver); window.removeEventListener('focus', alVolver) }
+  }, [hayRecientes])
+
+  const enviarReal = async (f, para, clave) => {
+    const err = await asegurarPermiso(clave)
+    if (err) return err
+    const r = await pedirDemo({ accion: 'enviar', token: permiso.current.token, factura: f.id, para })
+    if (r.error === 'permiso') permiso.current = null
+    if (!r.ok) return r.mensaje
+    const en = Date.now()
+    marcarEnvio(f.id, r.para, en)
+    enviosRef.current = { ...enviosRef.current, [f.id]: { ref: r.ref, para: r.para, en, vistas: 0 } }
+    setEnvios(enviosRef.current)
+    guardarEnvios(enviosRef.current)
+    setAviso(`Listo: le mandamos el email 1 a ${r.para} de verdad, desde gestion@cobranzapyme.com.ar. Si responde, la respuesta aparece en esta factura.`)
+    return ''
+  }
+
+  // Vuelve la demo al principio (no toca la clave guardada ni lo que quedó en el servidor)
+  const reiniciar = () => {
+    guardarEnvios({})
+    enviosRef.current = {}
+    setEnvios({})
+    setFacturas(copiar())
+    setAbierta(null)
+    setCifra(null)
+    setAviso('Listo: la demo volvió al principio.')
+  }
 
   const confirmar = (f) => {
     if (f.comprobante && !f.comprobante.ok) {
@@ -261,6 +362,7 @@ function Tablero({ salir }) {
           <p className="chico">Cuenta de ejemplo con datos inventados · hoy {fecha(dia(0))}</p>
         </div>
         <div className="tab-acc">
+          <button type="button" className="boton linea-n" onClick={reiniciar} title="Vuelve todas las facturas al principio">Reiniciar demo</button>
           <button type="button" className="boton negro-b" onClick={salir}>Salir</button>
         </div>
       </div>
