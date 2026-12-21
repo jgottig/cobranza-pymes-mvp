@@ -38,3 +38,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Avisa a Bing (y a los otros buscadores de IndexNow) qué páginas hay. Si falla, la publicación igual queda hecha.
+      # La clave es pública: es la misma de src/seo.js y se publica en /<clave>.txt.
+      - name: Avisar a los buscadores (IndexNow)
+        continue-on-error: true
+        env:
+          SITE: https://cobranzapyme.com.ar
+          KEY: 6c9f1fc66398d3d7787f270f1dfb7f91
+        run: |
+          sleep 60
+          URLS=$(curl -fsS "$SITE/sitemap.xml" | grep -oE '<loc>[^<]+' | sed 's/<loc>//' | jq -R . | jq -sc .)
+          echo "URLs: $URLS"
+          jq -n --arg key "$KEY" --arg loc "$SITE/$KEY.txt" --argjson urls "$URLS" \
+            '{host: "cobranzapyme.com.ar", key: $key, keyLocation: $loc, urlList: $urls}' > indexnow.json
+          curl -sS -o /dev/null -w "IndexNow: HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data @indexnow.json

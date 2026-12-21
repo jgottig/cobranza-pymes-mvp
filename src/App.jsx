@@ -4,18 +4,29 @@ import { CargaFacturas } from './Carga.jsx'
 import Alta from './Alta.jsx'
 import Panel from './Panel.jsx'
 import Terminos from './Terminos.jsx'
+import { Guia, GuiasIndice, ListaGuias } from './Guias.jsx'
+import { GUIAS_INDICE, guiaPorSlug } from './guias.js'
 import { AGENDA_URL, FAQ, TITULOS, linkAgenda } from './seo.js'
 
 const BASE = import.meta.env.BASE_URL
 
 const VISTAS = { '#empezar': 'alta', '#panel': 'panel', '#terminos': 'terminos' }
 // El alta (#empezar) sigue en el código pero no tiene links: primero coordinamos una reunión.
-// pagina: 'terminos' cuando se abre la URL propia de los Términos (/terminos/)
+// pagina: 'terminos' (/terminos/), 'guias' (/guias/) o 'guia:<slug>' (/guias/<slug>/) cuando se abre esa URL propia
 const vistaActual = (pagina) => (typeof window !== 'undefined' && VISTAS[window.location.hash]) || pagina || 'inicio'
+
+// Ruta relativa a la raíz del sitio desde cada página
+const raizDe = (pagina) => (!pagina || pagina === 'inicio' ? '' : pagina.startsWith('guia:') ? '../../' : '../')
+
+const tituloDe = (vista) => {
+  if (vista === 'guias') return GUIAS_INDICE.titulo
+  if (vista.startsWith('guia:')) return guiaPorSlug(vista.slice(5))?.titulo || TITULOS.inicio
+  return TITULOS[vista] || TITULOS.inicio
+}
 
 export default function App({ pagina }) {
   const [vista, setVista] = useState(vistaActual(pagina))
-  useEffect(() => { document.title = TITULOS[vista] || TITULOS.inicio }, [vista])
+  useEffect(() => { document.title = tituloDe(vista) }, [vista])
   useEffect(() => {
     const cambio = () => {
       const ahora = vistaActual(pagina)
@@ -32,16 +43,20 @@ export default function App({ pagina }) {
     return () => window.removeEventListener('hashchange', cambio)
   }, [pagina])
 
-  // Desde /terminos/ el inicio está una carpeta más arriba
-  const inicio = pagina ? '../' : '#top'
+  // Desde /terminos/ y /guias/ el inicio está una o dos carpetas más arriba
+  const raiz = raizDe(pagina)
+  const inicio = raiz || '#top'
 
   if (vista !== 'inicio') {
     return (
       <>
         <Cabecera volver inicio={inicio} />
         {/* El alta y el tablero muestran datos de la empresa y de sus clientes: Clarity no los graba. */}
-        <main data-clarity-mask={vista === 'terminos' ? undefined : 'true'}>{vista === 'alta' ? <Alta /> : vista === 'terminos' ? <Terminos /> : <Panel />}</main>
-        <Pie raiz={pagina ? '../' : ''} />
+        <main data-clarity-mask={vista === 'alta' || vista === 'panel' ? 'true' : undefined}>
+          {vista === 'alta' ? <Alta /> : vista === 'terminos' ? <Terminos /> : vista === 'guias' ? <GuiasIndice raiz={raiz} />
+            : vista.startsWith('guia:') ? <Guia slug={vista.slice(5)} raiz={raiz} /> : <Panel />}
+        </main>
+        <Pie raiz={raiz} />
       </>
     )
   }
@@ -57,6 +72,7 @@ export default function App({ pagina }) {
         <Simulador />
         <Tablero />
         <Preguntas />
+        <Guias />
         <Agenda />
       </main>
       <Pie />
@@ -72,7 +88,7 @@ function Pie({ raiz = '' }) {
     <footer className="pie">
       <div className="ancho">
         <b className="logo">cobranza<span>pyme</span></b>
-        <p>Los ejemplos del sitio usan empresas, montos y contactos ficticios. Medimos el uso del sitio con Microsoft Clarity, sin grabar los datos de tus facturas ni de tu cuenta (más detalle en los términos). <a href={raiz + '#panel'}>Ingreso de clientes</a> · <a href={raiz ? raiz + 'terminos/' : '#terminos'}>Términos y condiciones</a>.</p>
+        <p>Los ejemplos del sitio usan empresas, montos y contactos ficticios. Medimos el uso del sitio con Microsoft Clarity, sin grabar los datos de tus facturas ni de tu cuenta (más detalle en los términos). <a href={raiz + '#panel'}>Ingreso de clientes</a> · <a href={raiz + 'guias/'}>Guías de cobranza</a> · <a href={raiz ? raiz + 'terminos/' : '#terminos'}>Términos y condiciones</a>.</p>
       </div>
     </footer>
   )
@@ -473,6 +489,20 @@ function Preguntas() {
             </details>
           ))}
         </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------------- Guías ---------------- */
+
+function Guias() {
+  return (
+    <section className="sec" id="guias">
+      <div className="ancho angosto">
+        <h2 className="titulo">Guías para cobrar a tiempo</h2>
+        <p className="sub">Si preferís reclamar vos, acá tenés cómo hacerlo, con modelos de mensaje listos para copiar.</p>
+        <ListaGuias />
       </div>
     </section>
   )

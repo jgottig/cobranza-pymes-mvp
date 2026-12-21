@@ -628,3 +628,23 @@ input,select{border:1px solid #cfd4e2;border-radius:10px}
 .cargar-arch:focus-within{outline:2px solid #1a1a1a;outline-offset:2px}
 .simple>.error-carga{margin:12px 0 0}
 .error-carga a{color:inherit}
+
+/* ---------------- Guías ---------------- */
+.guia .angosto{max-width:820px}
+.guia h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:44px 0 12px}
+.guia p,.guia li{max-width:70ch}
+.guia ul,.guia ol{padding-inline-start:22px;display:grid;gap:8px;margin:0 0 16px}
+.guia .resumen{font-size:19px;border-inline-start:6px solid var(--lima);padding:4px 0 4px 18px;margin:8px 0 28px}
+.migas{margin:0 0 20px}.migas a{color:var(--azul)}
+.guia a{color:var(--azul);text-underline-offset:3px}
+.modelo{margin:16px 0 24px;border:2px solid var(--tinta);background:var(--papel)}
+.modelo figcaption{font:700 14px var(--disp);padding:10px 16px;border-bottom:2px solid var(--tinta);background:var(--gris)}
+.modelo pre{margin:0;padding:16px;white-space:pre-wrap;font:15px/1.55 var(--txt)}
+.guia-cta{margin:44px 0 8px;padding:24px;border:2px solid var(--tinta);background:var(--lima)}
+.guia-cta p{margin:0 0 16px}
+.guia-cta .boton{color:var(--papel)}.guia-cta .boton.linea-n{color:var(--tinta)}
+.lista-guias{list-style:none;padding:0 !important;margin:16px 0 0;display:grid;gap:0 !important;border-top:2px solid var(--tinta)}
+.lista-guias li{display:grid;gap:4px;padding:18px 0;border-bottom:2px solid var(--tinta)}
+.lista-guias a{font:800 20px/1.2 var(--disp);color:var(--tinta);text-decoration:none}
+.lista-guias a:hover{color:var(--azul);text-decoration:underline}
+.lista-guias span{color:var(--sub)}

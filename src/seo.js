@@ -9,6 +9,11 @@ export const SITE_URL = 'https://cobranzapyme.com.ar/'
 // Microsoft Clarity (medición del sitio). El ID es público: va en el HTML de cada página.
 export const CLARITY_ID = 'ztkt1tqhiq'
 export const DOMINIO = 'cobranzapyme.com.ar'
+export const EMAIL = 'juli@cobranzapyme.com.ar'
+
+// IndexNow (Bing, Yandex y otros): clave pública que se publica como /<clave>.txt.
+// Después de cada publicación, GitHub Actions les avisa a los buscadores qué URLs hay.
+export const INDEXNOW_KEY = '6c9f1fc66398d3d7787f270f1dfb7f91'
 
 export const AGENDA_URL = 'https://calendar.app.google/yftGpeVTiAQd21SNA'
 export const linkAgenda = AGENDA_URL
@@ -16,7 +21,7 @@ export const linkAgenda = AGENDA_URL
   : { href: '#agenda' }
 export const NOMBRE = 'cobranzapyme'
 
-export const TITULO = 'Cobranza de facturas vencidas para pymes | cobranzapyme'
+export const TITULO = 'Cobranza de facturas vencidas para pymes en Argentina | cobranzapyme'
 export const DESCRIPCION =
   'Reclamamos tus facturas vencidas por email, WhatsApp y llamada, en nombre de tu empresa y con tono cordial. Pagás solo el 2,5% de lo que se cobra, sin abono.'
 
@@ -40,8 +45,12 @@ export const FAQ = [
     'El 2,5% de lo que tu cliente pague dentro de los 60 días desde nuestro primer mensaje sobre esa factura. No hay abono mensual, costo de alta ni permanencia. Si no se cobra, no pagás nada. Hoy no sumamos IVA.'],
   ['¿La plata pasa por ustedes?',
     'No. Tu cliente te paga directo a tu cuenta, como siempre. Nosotros solo hacemos el reclamo.'],
+  ['¿Cómo cobro una factura vencida sin perder al cliente?',
+    'Reclamala pocos días después del vencimiento con un mensaje cordial que diga número de factura, monto, vencimiento y cómo pagar, y seguí con una frecuencia fija por email, WhatsApp y llamada, anotando cada respuesta. Nosotros hacemos ese seguimiento por vos, en nombre de tu empresa. Si preferís hacerlo vos, en nuestras guías hay un paso a paso y modelos de mensaje.'],
   ['¿Qué necesito para empezar?',
     'Coordinamos una reunión de 15 minutos por videollamada. Solo necesitás tu lista de facturas en Excel o CSV, con una fila por factura: cliente, email, teléfono, monto, número de factura y vencimiento.'],
+  ['¿Tengo que instalar un programa o conectar mi sistema?',
+    'No. Subís tu lista de facturas en Excel o CSV, exportada desde el sistema que ya usás, y ves todo en tu tablero.'],
   ['¿Puedo subir facturas que todavía no vencieron?',
     'Sí. Empezamos a reclamar cada factura la cantidad de días después del vencimiento que elijas (3 días si no elegís otra cosa), y lo podés cambiar desde tu tablero.'],
   ['¿Cada cuánto subo mis facturas?',

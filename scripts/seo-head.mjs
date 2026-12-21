@@ -1,9 +1,12 @@
 // Arma el <head> de SEO/GEO y los archivos para buscadores (robots, sitemap, llms.txt).
 // Lo usan vite.config.js (página de inicio) y scripts/prerender.mjs (página de términos).
-import { CLARITY_ID, DOMINIO, SITE_URL, NOMBRE, TITULO, DESCRIPCION, TITULO_TYC, DESCRIPCION_TYC, FAQ, AGENDA_URL } from '../src/seo.js'
+import { CLARITY_ID, DOMINIO, SITE_URL, NOMBRE, TITULO, DESCRIPCION, TITULO_TYC, DESCRIPCION_TYC, FAQ, AGENDA_URL, EMAIL, INDEXNOW_KEY } from '../src/seo.js'
+import { GUIAS, GUIAS_INDICE, FECHA_GUIAS, guiaPorSlug, guiaEnTexto, textoPlano } from '../src/guias.js'
 
 export const SITE = (process.env.SITE_URL || SITE_URL).replace(/\/?$/, '/')
 const URL_TYC = SITE + 'terminos/'
+const URL_GUIAS = SITE + 'guias/'
+const urlGuia = (g) => URL_GUIAS + g.slug + '/'
 const IMAGEN = SITE + 'og.png'
 const ALT_IMAGEN = 'cobranzapyme: gestionamos el cobro de tus facturas vencidas. Pagás 2,5% solo si cobrás.'
 
@@ -12,20 +15,42 @@ const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c')
 
 const ARGENTINA = { '@type': 'Country', name: 'Argentina' }
 const ORG = {
-  '@type': 'Organization', '@id': SITE + '#org', name: NOMBRE, url: SITE, logo: SITE + 'icono-512.png',
-  description: 'Seguimiento cordial de facturas impagas para pymes argentinas, por email, WhatsApp y llamada, en nombre de cada empresa.',
+  '@type': 'Organization', '@id': SITE + '#org', name: NOMBRE, alternateName: ['Cobranza Pyme', DOMINIO], url: SITE, logo: SITE + 'icono-512.png',
+  image: SITE + 'og.png',
+  description: 'Servicio argentino de seguimiento de cobranzas para pymes: reclamamos facturas vencidas por email, WhatsApp y llamada, en nombre de cada empresa, y cobramos el 2,5% solo de lo que se cobra.',
+  slogan: 'Reclamamos tus facturas vencidas. Pagás 2,5% solo si cobrás.',
+  knowsAbout: ['cobranza de facturas', 'facturas vencidas', 'gestión de cobranzas para pymes', 'recordatorios de pago', 'cuentas por cobrar'],
+  email: EMAIL,
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: EMAIL, availableLanguage: 'es', areaServed: 'AR' },
   areaServed: ARGENTINA,
 }
 const WEB = { '@type': 'WebSite', '@id': SITE + '#web', url: SITE, name: NOMBRE, inLanguage: 'es-AR', publisher: { '@id': SITE + '#org' } }
 
+const migas = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) })
+
 function grafo(pagina) {
+  if (pagina === 'guias') {
+    return [ORG, WEB,
+      { '@type': 'CollectionPage', '@id': URL_GUIAS, url: URL_GUIAS, name: GUIAS_INDICE.titulo, description: GUIAS_INDICE.descripcion, inLanguage: 'es-AR', isPartOf: { '@id': SITE + '#web' },
+        hasPart: GUIAS.map((g) => ({ '@type': 'Article', '@id': urlGuia(g) + '#articulo', url: urlGuia(g), headline: g.h1 })) },
+      migas([['Inicio', SITE], ['Guías', URL_GUIAS]]),
+    ]
+  }
+  if (pagina.startsWith('guia:')) {
+    const g = guiaPorSlug(pagina.slice(5))
+    const u = urlGuia(g)
+    return [ORG, WEB,
+      { '@type': 'WebPage', '@id': u, url: u, name: g.titulo, description: g.descripcion, inLanguage: 'es-AR', isPartOf: { '@id': SITE + '#web' }, mainEntity: { '@id': u + '#articulo' } },
+      { '@type': 'Article', '@id': u + '#articulo', headline: g.h1, description: g.descripcion, abstract: textoPlano(g.resumen, SITE), url: u, mainEntityOfPage: u,
+        inLanguage: 'es-AR', datePublished: FECHA_GUIAS, dateModified: FECHA_GUIAS, image: IMAGEN,
+        author: { '@id': SITE + '#org' }, publisher: { '@id': SITE + '#org' }, about: { '@id': SITE + '#servicio' } },
+      migas([['Inicio', SITE], ['Guías', URL_GUIAS], [g.h1, u]]),
+    ]
+  }
   if (pagina === 'terminos') {
     return [ORG, WEB,
       { '@type': 'WebPage', '@id': URL_TYC, url: URL_TYC, name: TITULO_TYC, description: DESCRIPCION_TYC, inLanguage: 'es-AR', isPartOf: { '@id': SITE + '#web' } },
-      { '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE },
-        { '@type': 'ListItem', position: 2, name: 'Términos y Condiciones', item: URL_TYC },
-      ] },
+      migas([['Inicio', SITE], ['Términos y Condiciones', URL_TYC]]),
     ]
   }
   return [ORG, WEB,
@@ -43,20 +68,30 @@ function grafo(pagina) {
   ]
 }
 
-// <head> completo de una página: 'inicio' o 'terminos'
+export function datosPagina(pagina = 'inicio') {
+  if (pagina === 'terminos') return { url: URL_TYC, titulo: TITULO_TYC, desc: DESCRIPCION_TYC, raiz: '../', tipo: 'website' }
+  if (pagina === 'guias') return { url: URL_GUIAS, titulo: GUIAS_INDICE.titulo, desc: GUIAS_INDICE.descripcion, raiz: '../', tipo: 'website' }
+  if (pagina.startsWith('guia:')) {
+    const g = guiaPorSlug(pagina.slice(5))
+    if (!g) throw new Error('Guía inexistente: ' + pagina)
+    return { url: urlGuia(g), titulo: g.titulo, desc: g.descripcion, raiz: '../../', tipo: 'article' }
+  }
+  return { url: SITE, titulo: TITULO, desc: DESCRIPCION, raiz: './', tipo: 'website' }
+}
+
+// Todas las páginas con URL propia, además del inicio
+export const PAGINAS = ['terminos', 'guias', ...GUIAS.map((g) => 'guia:' + g.slug)]
+
+// <head> completo de una página: 'inicio', 'terminos', 'guias' o 'guia:<slug>'
 export function cabeza(pagina = 'inicio') {
-  const tyc = pagina === 'terminos'
-  const url = tyc ? URL_TYC : SITE
-  const titulo = tyc ? TITULO_TYC : TITULO
-  const desc = tyc ? DESCRIPCION_TYC : DESCRIPCION
-  const raiz = tyc ? '../' : './'
+  const { url, titulo, desc, raiz, tipo } = datosPagina(pagina)
   return `<!--seo:inicio-->
     <title>${esc(titulo)}</title>
     <meta name="description" content="${esc(desc)}" />
     <link rel="canonical" href="${url}" />
     <link rel="alternate" hreflang="es-AR" href="${url}" />
     <link rel="alternate" hreflang="x-default" href="${url}" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#2337ff" />
     <meta name="geo.region" content="AR" />
     <meta name="geo.placename" content="Argentina" />
@@ -65,7 +100,9 @@ export function cabeza(pagina = 'inicio') {
     <link rel="apple-touch-icon" href="${raiz}apple-touch-icon.png" />
     <link rel="manifest" href="${raiz}site.webmanifest" />
     <link rel="alternate" type="text/plain" title="Resumen para asistentes de IA" href="${SITE}llms.txt" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="${tipo}" />${tipo === 'article' ? `
+    <meta property="article:published_time" content="${FECHA_GUIAS}" />
+    <meta property="article:modified_time" content="${FECHA_GUIAS}" />` : ''}
     <meta property="og:locale" content="es_AR" />
     <meta property="og:site_name" content="${NOMBRE}" />
     <meta property="og:title" content="${esc(titulo)}" />
@@ -117,15 +154,12 @@ const hoy = () => new Date().toISOString().slice(0, 10)
 // Archivos que van en la raíz del sitio
 export function archivos() {
   return {
-    'robots.txt': `# Buscadores y asistentes de IA pueden leer todo el sitio.
-User-agent: *
-Allow: /
-
-Sitemap: ${SITE}sitemap.xml
-`,
+    'robots.txt': robots(),
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>${SITE}</loc><lastmod>${hoy()}</lastmod><xhtml:link rel="alternate" hreflang="es-AR" href="${SITE}" /></url>
+  <url><loc>${URL_GUIAS}</loc><lastmod>${FECHA_GUIAS}</lastmod><xhtml:link rel="alternate" hreflang="es-AR" href="${URL_GUIAS}" /></url>
+${GUIAS.map((g) => `  <url><loc>${urlGuia(g)}</loc><lastmod>${FECHA_GUIAS}</lastmod><xhtml:link rel="alternate" hreflang="es-AR" href="${urlGuia(g)}" /></url>`).join('\n')}
   <url><loc>${URL_TYC}</loc><lastmod>${hoy()}</lastmod><xhtml:link rel="alternate" hreflang="es-AR" href="${URL_TYC}" /></url>
 </urlset>
 `,
@@ -151,11 +185,51 @@ Datos clave:
 ## Páginas
 
 - [Inicio](${SITE}): qué hacemos, cuánto se paga, simulador con tu Excel e ingreso al panel de clientes.
+- [Guías de cobranza](${URL_GUIAS}): guías prácticas para pymes.
 - [Términos y Condiciones](${URL_TYC}): condiciones completas del servicio (borrador pendiente de revisión legal).
+
+## Guías
+
+${GUIAS.map((g) => `- [${g.h1}](${urlGuia(g)}): ${g.descripcion}`).join('\n')}
+
+Texto completo de las guías: ${SITE}llms-full.txt
+
+## Contacto
+
+- Email: ${EMAIL}
 
 ## Preguntas frecuentes
 
 ${FAQ.map(([p, r]) => `### ${p}\n\n${r}`).join('\n\n')}
 `,
+    'llms-full.txt': `# ${NOMBRE}: guías completas
+
+> Texto completo de las guías de cobranza de ${SITE} para pymes argentinas. El resumen del servicio está en ${SITE}llms.txt.
+
+${GUIAS.map((g) => guiaEnTexto(g, SITE)).join('\n\n---\n\n')}
+`,
+    ...(INDEXNOW_KEY ? { [INDEXNOW_KEY + '.txt']: INDEXNOW_KEY } : {}),
   }
+}
+
+// URLs públicas, para avisar a los buscadores (IndexNow) después de publicar
+export const URLS = () => [SITE, URL_GUIAS, ...GUIAS.map(urlGuia), URL_TYC]
+
+// Permitimos todo de forma explícita a los rastreadores de buscadores y asistentes de IA,
+// así una regla futura para "*" no los deja afuera sin querer.
+function robots() {
+  const bots = ['Googlebot', 'Google-Extended', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User',
+    'PerplexityBot', 'Perplexity-User', 'Applebot', 'Applebot-Extended', 'DuckDuckBot', 'meta-externalagent', 'CCBot']
+  return `# Buscadores y asistentes de IA pueden leer todo el sitio.
+# Resumen para asistentes de IA: ${SITE}llms.txt
+
+${bots.map((b) => `User-agent: ${b}`).join('\n')}
+Allow: /
+
+User-agent: *
+Allow: /
+Disallow: /disenos/
+
+Sitemap: ${SITE}sitemap.xml
+`
 }
