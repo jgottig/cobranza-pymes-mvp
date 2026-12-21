@@ -52,7 +52,7 @@ export function Guia({ slug, raiz = '../../' }) {
       <div className="ancho angosto">
         <nav className="migas chico" aria-label="Ubicación"><a href={raiz}>Inicio</a> › <a href={raiz + 'guias/'}>Guías</a></nav>
         <h1 className="titulo">{g.h1}</h1>
-        <p className="resumen"><Texto t={g.resumen} raiz={raiz} /></p>
+        <p className="guia-resumen"><Texto t={g.resumen} raiz={raiz} /></p>
         {g.bloques.map((b, i) => {
           if (b[0] === 'h2') return <h2 key={i}>{b[1]}</h2>
           if (b[0] === 'p') return <p key={i}><Texto t={b[1]} raiz={raiz} /></p>
